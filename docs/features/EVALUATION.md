@@ -14,7 +14,7 @@ Shell Bash, a partir da raiz, com a árvore limpa no commit avaliado:
 git status --porcelain        # vazio
 ./scripts/down.sh --purge     # só em ambiente de avaliação: apaga os dados locais
 ./scripts/up.sh
-BASE=http://localhost:${CATRACA_PORT:-8080}
+BASE=http://localhost:$(docker compose port web 80 | sed 's/.*://')
 KEY=catraca-parceiro-local
 
 login() { # login <arquivo-cookie> <email> <senha>
@@ -32,6 +32,8 @@ evento() { # evento <cookie> <nome> <lotação> <centavos>: cria, publica e impr
   local id; id=$(req "$1" POST /api/organizer/events "{\"name\":\"$2\",\"venue\":\"Bar\",\"startsAt\":\"2030-01-15T21:00:00-03:00\",\"capacity\":$3,\"priceCents\":$4}" | grep -o 'evt_[a-z0-9]*' | head -1)
   req "$1" POST "/api/organizer/events/$id/publish" >/dev/null; echo "$id"; }
 ```
+
+Avaliações simultâneas usam clones diferentes, cada um com o próprio `.env` (`COMPOSE_PROJECT_NAME` e `CATRACA_PORT`).
 
 Salve os cookies fora do repositório. O login exige F01; `evento` exige F02.
 

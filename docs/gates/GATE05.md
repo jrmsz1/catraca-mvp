@@ -1,42 +1,114 @@
-# GATE05: Wave paralela F05 (Check-in) + F07 (Partner API) (proposta)
+# GATE05: Wave paralela F05 (Check-in) + F07 (Partner API)
 
-**Situação.** Proposta. Exige autorização do operador para publicar no GitHub.
-**Entrada.** `PASS_GATE04`, com a main certificada em `project-state.json`.
+**Situação.** Preparação local concluída. A execução depende de autorização do operador para publicar no GitHub.
+**Entrada.** O commit de fechamento da preparação na main, com árvore limpa.
 **Autoridade.** `docs/brief.md`, contratos de [F05](../features/F05/contract.md) e [F07](../features/F07/contract.md), e [ADR-008](../architecture/ADR-008-agent-parallelism.md).
 
-## O que o enunciado exige como prova
+## 1. O que o enunciado exige como prova
 
-O primeiro commit de cada PR da wave é anterior ao último commit do outro, na lista de commits dos PRs no GitHub. Os PRs ficam mergeados, visíveis e listados no README. Integração local não serve como prova.
+O primeiro commit de cada PR é anterior ao último commit do outro, na lista de commits dos PRs no GitHub. Os PRs ficam mergeados, visíveis e listados no README. Worktrees separados ou merges locais não provam paralelismo.
 
-## Parte A: preparação na main, sem GitHub
+## 2. Quem decide o quê
 
-| Passo | Motivo |
-|---|---|
-| Nome do projeto Compose do gate configurável (hoje fixo em `catraca-gate`) | Dois worktrees precisam rodar o gate ao mesmo tempo |
-| Decidir sobre `getTicketViewByCode`, hoje usada só em teste: F05 a usa ou ela sai | `apps/api/src/tickets` fica congelado durante a wave |
-| Congelar `packages/contracts`, `apps/api/src/tickets` e migrações no commit de partida | Nenhuma das branches pode alterá-los |
+| Assunto | Dona | F05 | F07 |
+|---|---|---|---|
+| Leitura de ingresso | F03, `apps/api/src/tickets/views.ts` | `getTicketViewByCode` | `getTicketView` |
+| Compra, lotação, Saga e Outbox | F03, `purchaseTicket` | não usa | delega |
+| Evento do organizador, com lock | F02, `lockOwnedEvent` | usa | não usa |
+| Evento à venda | F02, `listOnSaleEvents` | não usa | usa |
+| Resultado do check-in e escrita de `checked_in_at` | **F05** | decide | só mostra `checkedIn` |
+| Contrato HTTP de parceiros | **F07** | não toca | adapta |
 
-## Parte B: ações do operador, ou do agente com autorização específica
+Não há dependência entre F05 e F07. O encontro das duas é XF-27, conferido por F07-C12 depois que F05 está na main.
 
-| Ação | Observação |
-|---|---|
-| Criar repositório **público** `catraca-mvp` no GitHub, vazio | Sem README nem licença automáticos, para não divergir da main |
-| Autenticar no WSL: instalar `gh` e executar `gh auth login`, ou configurar chave SSH | Nenhuma das duas existe hoje. O login é interativo e fica com o operador |
-| Autorizar `git remote add origin` e o push da `main` | O histórico vai inteiro, com o nome e o e-mail de autor dos commits: conferir antes se esse e-mail pode ser público |
-| Autorizar push das duas branches, abertura dos PRs e merge por PR | Merge commit, sem squash, para manter os SHAs citados nos relatórios |
+## 3. Arquivos
 
-## Parte C: execução
+| Arquivo | F05 | F07 | Integrador, na main |
+|---|---|---|---|
+| `apps/api/src/checkin/**`, `apps/api/tests/checkin-*.test.ts`, `tests/{integration,concurrency}/checkin.test.ts` | escreve | — | — |
+| `apps/api/src/partner/**`, `apps/api/tests/partner-*.test.ts`, `tests/integration/partner*.test.ts`, `tests/concurrency/partner-burst.test.ts` | — | escreve | — |
+| `apps/web/nginx.conf` | — | `location /api/partner/` | — |
+| `apps/api/src/app.ts` | importa `checkinRoutes` e chama logo **após `cancellationRoutes`** | importa e registra `partnerRoutes` logo **após `publicEventRoutes`**; opções do construtor `Fastify` | — |
+| `docs/features/F05/evaluations/` e `docs/features/F07/evaluations/` | só o avaliador de F05 | só o avaliador de F07 | — |
+| `README.md`, `project-state.json`, `tests/PLAN.md`, ADRs, este documento | — | — | escreve |
+| Todo o resto | congelado | congelado | congelado |
 
-1. Criar os dois worktrees a partir do mesmo commit da main, com `COMPOSE_PROJECT_NAME`, `CATRACA_PORT` e gate próprios.
-2. Iniciar dois agentes implementadores juntos, cada um com a spec, o plano e o contrato da sua feature.
-3. Cada um faz commits pequenos quando o trabalho acontece e abre o próprio PR. Datas nunca são editadas.
-4. F05 é avaliada por um agente novo e integrada primeiro.
-5. F07 incorpora a main, é avaliada por outro agente novo, com F07-C12, e integrada.
-6. Gate na main após cada merge. XF-27 é o encontro das duas.
-7. README recebe os links dos PRs; `project-state.json`, os relatórios e os números dos PRs.
+`app.ts` é o único arquivo das duas. Com os pontos de inserção acima, o Git junta as alterações sem conflito. Se houver conflito, quem integra por último resolve mantendo os dois registros.
 
-## Decisão
+## 4. Congelamento
 
-- **PASS**: os dois relatórios aprovados, PRs mergeados com sobreposição real de commits e main certificada em clone limpo.
-- **BLOCK**: sem autorização ou acesso ao GitHub, ou contrato congelado que precise mudar.
-- **FAIL**: sobreposição fabricada, PR fictício ou API de parceiros fora do contrato fixo.
+[`wave-5.sha256`](wave-5.sha256) lista o SHA-256 de contratos, specs, planos, código, migrações, testes existentes, scripts e dependências. O gate falha se algum mudar, até `parallelWave.status` ser `integrated`. Conferência manual: `sha256sum --check --quiet docs/gates/wave-5.sha256`.
+
+Se uma feature precisar alterar item congelado: parar as duas, descrever o impacto nas duas, obter decisão do operador, corrigir na main com novo manifesto e só então continuar. Nenhum agente regenera o manifesto na própria branch. Antes de cada merge, o integrador confere `git diff --name-only <commit de partida>...<branch>` contra a tabela da seção 3.
+
+## 5. Ambientes
+
+Cada checkout tem um `.env`, ignorado pelo Git. O Compose separa containers, rede, volume e imagens pelo nome do projeto. O gate usa `<projeto>-gate`, com banco próprio e porta livre escolhida pelo Docker.
+
+| Checkout | `COMPOSE_PROJECT_NAME` | `CATRACA_PORT` |
+|---|---|---|
+| Clone principal | padrão `catraca` | 8080 |
+| `.worktrees/F05` | `catraca-f05` | 3105 |
+| `.worktrees/F07` | `catraca-f07` | 3107 |
+| Clone do avaliador de F05 | `catraca-eval-f05` | 4105 |
+| Clone do avaliador de F07 | `catraca-eval-f07` | 4107 |
+
+```bash
+git worktree add .worktrees/F05 -b feature/F05-checkin
+printf 'COMPOSE_PROJECT_NAME=catraca-f05\nCATRACA_PORT=3105\n' > .worktrees/F05/.env
+git worktree add .worktrees/F07 -b feature/F07-partner-api
+printf 'COMPOSE_PROJECT_NAME=catraca-f07\nCATRACA_PORT=3107\n' > .worktrees/F07/.env
+```
+
+Um worktree sem `.env` é recusado pelos scripts, para não derrubar o ambiente principal. Só a API pública ocupa porta no host: a API interna e o banco ficam na rede do projeto. Log do gate: `./scripts/gate.sh > gate.log 2>&1`, sem `tee`, que esconderia o código de saída.
+
+## 6. Agentes
+
+Quatro contextos vazios, nenhum com a conversa de outro. O orquestrador não implementa nem avalia.
+
+| Agente | Recebe | Entrega |
+|---|---|---|
+| Implementador F05 | `AGENTS.md`, este documento, spec, plano e contrato de F05, `.worktrees/F05` | Branch com commits pequenos e gate verde |
+| Implementador F07 | Idem, de F07, em `.worktrees/F07` | Idem |
+| Avaliador F05 | Commit, contrato de F05 e `EVALUATION.md`, em clone limpo | Relatório novo, com ferramenta, modelo, commit, data e evidência por item |
+| Avaliador F07 | Idem, de F07 | Idem |
+
+Instrução comum aos implementadores: trabalhar só nos arquivos da seção 3; fazer commit ao concluir cada etapa do plano; não ler nem incorporar a branch do outro; não declarar a feature aprovada; parar e relatar se o contrato congelado não bastar.
+
+## 7. Execução e PRs
+
+1. Publicar a main e criar os dois worktrees a partir do **mesmo commit**.
+2. Iniciar os dois implementadores na mesma ação.
+3. Ao primeiro commit real de cada um, enviar a branch e abrir o PR como rascunho.
+4. Não fazer merge de nenhum PR antes de os dois terem commits reais.
+5. F05: avaliar, commitar o relatório na branch, conferir o gate e integrar por merge commit, sem squash.
+6. F07: incorporar a main por merge, sem rebase, provar F07-C12, avaliar, commitar o relatório e integrar.
+7. Gate na main após cada merge. Depois do último, conferir XF-08 a XF-11, XF-17 a XF-20 e XF-27.
+8. Integrador registra links dos PRs no README, relatórios e commits em `project-state.json`, e `parallelWave.status` passa a `integrated`.
+
+Conferência da sobreposição, com a lista que o próprio GitHub mostra:
+
+```bash
+for pr in <PR-F05> <PR-F07>; do
+  gh pr view "$pr" --json commits --jq '.commits | [.[0].committedDate, .[-1].committedDate] | @tsv'
+done
+```
+
+O primeiro horário de cada linha precisa ser anterior ao segundo da outra. Se uma feature terminar antes de a outra começar, a wave não foi paralela: o resultado é BLOCK, sem commit artificial nem data editada.
+
+## 8. Autorizações que faltam
+
+| Ação | Quem | Observação |
+|---|---|---|
+| Criar o repositório **público** `catraca-mvp`, vazio, na conta `jrmsz1` | Operador, ou agente autorizado | Sem README nem licença automáticos |
+| Autenticar no WSL, com `gh auth login` ou chave SSH | Operador | Nenhuma das duas existe hoje. O login é interativo; os PRs precisam de `gh` ou do site |
+| `git remote add origin` e push da `main` | Agente autorizado | Conferir: `git ls-remote origin main` igual a `git rev-parse main` |
+| Push das duas branches, abertura dos PRs e merge por PR | Agente autorizado | Uma autorização específica para esta wave |
+
+**Identidade.** Todos os commits atuais têm o nome e o e-mail configurados neste repositório, que ficam públicos no primeiro push. O histórico não será reescrito: os relatórios citam os SHAs. O operador pode manter essa identidade ou informar, para os próximos commits, o endereço `noreply` que o GitHub mostra em Settings > Emails. Isso não oculta o e-mail dos commits já feitos.
+
+## 9. Decisão
+
+- **PASS**: os dois relatórios mais recentes aprovam tudo, os PRs estão mergeados com sobreposição real e a main passa em clone limpo.
+- **BLOCK**: falta de autorização ou de acesso ao GitHub, contrato congelado que precise mudar, ou ausência de sobreposição.
+- **FAIL**: sobreposição fabricada, PR fictício, compra implementada fora de F03 ou API de parceiros fora do contrato fixo.

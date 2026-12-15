@@ -13,16 +13,18 @@ Preparar: E1 e E2 de A, publicados. Em E1: C1 (0001, confirmado), C2 (0002, recu
 | F05-C06 | `entrar a.txt $E1` com CP enquanto pendente e depois de confirmar | `Ingresso não confirmado`; depois `Entrada liberada` |
 | F05-C07 | Evento com confirmado não utilizado; cancelar; `entrar` | `Evento cancelado`; status `refunded`, `checked_in_at` nulo |
 | F05-C08 | `./scripts/gate.sh` | Sai com 0 |
+| F05-C09 | Com C1 novo: `entrar` com o código em minúsculas e espaços ao redor. Depois corpos `{}`, `{"code":"  "}`, `{"code":1}` e JSON quebrado; e C1 num rascunho de A | `Entrada liberada`; 422 `{"error":"invalid_request"}` nos quatro; `Ingresso inválido para este evento` |
+| F05-C10 | Cinco rodadas, cada uma com evento e confirmado novos: `entrar` e `cancelar` ao mesmo tempo. Depois, `entrar` de novo | `Entrada liberada` com `checked_in_at` preenchido, ou `Evento cancelado` com ele nulo, nunca outra combinação; sempre `refunded` ao final; a repetição responde `Evento cancelado`; nenhum 500 |
 
 ## Mapeamento
 | Critério | Itens |
 |---|---|
-| AC-F05-01 | F05-C01, F05-C02 |
+| AC-F05-01 | F05-C01, F05-C02, F05-C09 |
 | AC-F05-02 | F05-C02 |
 | AC-F05-03 | F05-C03 |
 | XF-08 | F05-C04 |
 | XF-09 | F05-C05 |
 | XF-10 | F05-C06 |
-| XF-11 | F05-C07 |
+| XF-11 | F05-C07, F05-C10 |
 
 **Veredito.** PASS, BLOCK e FAIL conforme [`EVALUATION.md`](../EVALUATION.md).

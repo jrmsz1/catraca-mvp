@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Encerra tudo que up.sh iniciou. Os dados ficam no volume; use --purge para apagá-los.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+. "$(dirname "$0")/project.sh"
 
 case "${1:-}" in
   "") docker compose down --remove-orphans ;;

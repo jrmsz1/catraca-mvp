@@ -11,18 +11,18 @@
 **Decisão.** Wave 5:
 1. Com F04 aprovada na main, criar os dois worktrees a partir do **mesmo commit**:
    `git worktree add .worktrees/F05 -b feature/F05-checkin` e `git worktree add .worktrees/F07 -b feature/F07-partner-api`.
-2. Um agente implementador por worktree, iniciados juntos, sem contexto compartilhado. Cada um usa `COMPOSE_PROJECT_NAME`, `CATRACA_PORT` e, no gate, projeto próprios.
-3. Contratos congelados: nenhuma das branches altera `packages/contracts`, `apps/api/src/tickets` ou migrações. Necessidade de mudança interrompe a wave.
+2. Um agente implementador por worktree, iniciados juntos, sem contexto compartilhado. Cada um tem `.env` com `COMPOSE_PROJECT_NAME` e `CATRACA_PORT` próprios; o gate deriva o projeto `<nome>-gate` e usa porta livre.
+3. Congelamento: nenhuma das branches altera arquivo fora da própria lista ([GATE05](../gates/GATE05.md)). O gate confere os hashes. Necessidade de mudança interrompe a wave.
 4. Commits pequenos, feitos quando o trabalho acontece. Datas nunca são editadas.
 5. Um PR por branch. F05 é avaliada e integrada primeiro. F07 incorpora a main, é avaliada com F07-C12 e integrada.
 6. Gate na main após cada merge.
 
 Conferência de R4 do enunciado: o primeiro commit de cada PR é anterior ao último commit do outro.
 
-**Justificativa.** O único arquivo em comum previsto é `apps/api/src/app.ts`, no registro das rotas. É um conflito pequeno e esperado.
+**Justificativa.** O único arquivo em comum previsto é `apps/api/src/app.ts`, no registro das rotas. Com os pontos de inserção definidos em GATE05, o Git junta as duas sem conflito.
 
 **Consequências.** Criar repositório público, enviar branches e abrir PRs exige autorização do operador antes da wave.
 
-**Riscos.** Gates simultâneos no mesmo Docker usam o projeto `catraca-gate`. Até haver nome configurável, os gates dos dois worktrees rodam em sequência.
+**Riscos.** Um worktree sem `.env` usaria o ambiente do clone principal; os scripts recusam. Dois checkouts com o mesmo nome de projeto ainda se atropelariam, por isso a tabela de nomes em GATE05.
 
 **Evidência esperada.** Links dos PRs no README e cronologia dos commits no GitHub.

@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Roda todos os gates em um projeto Compose próprio, com banco e porta próprios:
-# não toca no produto que estiver no ar.
+# Roda todos os gates em um projeto Compose próprio, com banco próprio e porta livre:
+# não toca no produto que estiver no ar nem no gate de outro worktree.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-export COMPOSE_PROJECT_NAME=catraca-gate
-export CATRACA_PORT="${CATRACA_GATE_PORT:-18080}"
-url="http://localhost:${CATRACA_PORT}/api/health"
+. "$(dirname "$0")/project.sh"
+export COMPOSE_PROJECT_NAME="${project}-gate"
+export CATRACA_PORT="${CATRACA_GATE_PORT:-0}" # 0: o Docker escolhe
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { echo "GATE FALHOU: $*" >&2; exit 1; }
@@ -25,6 +24,7 @@ docker compose run --rm --no-deps test npm run test:foundation
 
 step "Subida em ambiente limpo"
 ./scripts/up.sh
+url="$(web_url)/api/health"
 curl -fsS "$url" >/dev/null || fail "produto não responde em $url"
 step "Testes de integração"
 in_tests npm run test:integration
@@ -48,7 +48,7 @@ step "Seed repetida, derrubada e nova subida"
 ./scripts/seed.sh
 ./scripts/down.sh
 [ -z "$(docker ps --all --quiet --filter "label=com.docker.compose.project=${COMPOSE_PROJECT_NAME}")" ] || fail "containers restantes após down.sh"
-if curl -fsS --max-time 3 "$url" >/dev/null 2>&1; then fail "porta ${CATRACA_PORT} ainda responde após down.sh"; fi
+if curl -fsS --max-time 3 "$url" >/dev/null 2>&1; then fail "$url ainda responde após down.sh"; fi
 ./scripts/up.sh
 in_tests npm run test:integration
 

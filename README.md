@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído em modo agente.
 
-> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos) F03 (compra pelo participante, lotação e pagamento simulado) e F04 (cancelamento com estorno) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem check-in, painel, API de parceiros nem telas (F05 a F08). Acompanhe em [`project-state.json`](project-state.json).
+> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos), F03 (compra pelo participante, lotação e pagamento simulado) e F04 (cancelamento com estorno) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem check-in, painel, API de parceiros nem telas (F05 a F08). Acompanhe em [`project-state.json`](project-state.json).
 
 ## Como rodar
 
@@ -14,7 +14,7 @@ Pré-requisitos: Linux ou macOS com Docker (Compose v2) e Git. No Windows, use W
 | Derrubar | `./scripts/down.sh` |
 | Rodar os gates | `./scripts/gate.sh` |
 
-A subida termina quando todos os serviços estão saudáveis. Derrubar mantém os dados; `./scripts/down.sh --purge` os apaga. Se a porta 8080 estiver ocupada: `CATRACA_PORT=9090 ./scripts/up.sh`. O gate usa a porta 18080, que `CATRACA_GATE_PORT` altera.
+A subida termina quando todos os serviços estão saudáveis. Derrubar mantém os dados; `./scripts/down.sh --purge` os apaga. Se a porta 8080 estiver ocupada: `CATRACA_PORT=9090 ./scripts/up.sh`. O gate sobe um ambiente separado, em uma porta livre (para fixá-la, `CATRACA_GATE_PORT`).
 
 ## Endereços
 

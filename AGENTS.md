@@ -17,7 +17,7 @@ Bash em Linux, macOS ou WSL2. No Windows, trabalhe no filesystem do WSL, nunca e
 | Reaplicar migração e seed | `./scripts/seed.sh` |
 | Tipos e testes unitários no host, opcional | `npm ci && npm run typecheck && npm run test:unit` |
 
-O gate usa o projeto Compose `catraca-gate` e a porta 18080: pode rodar com o produto no ar. Leva cerca de 3 minutos, porque mede o gateway no modo padrão e derruba o worker de propósito.
+O gate usa um projeto Compose próprio (`<projeto>-gate`) e uma porta livre: pode rodar com o produto no ar e junto com o gate de outro worktree. Leva cerca de 3 minutos, porque mede o gateway no modo padrão e derruba o worker de propósito.
 
 ## Mapa
 
@@ -55,7 +55,7 @@ O gate usa o projeto Compose `catraca-gate` e a porta 18080: pode rodar com o pr
 
 ## Branches, worktrees e commits
 
-- Uma branch por feature: `feature/F0X-nome`. Em wave paralela, um worktree por branch em `.worktrees/` (ADR-008).
+- Uma branch por feature: `feature/F0X-nome`. Em wave paralela, um worktree por branch em `.worktrees/`, com `.env` próprio e só os arquivos da sua lista (ADR-008, `docs/gates/GATE05.md`).
 - Commits pequenos em Conventional Commits com o ID: `feat(F05): decide resultado do check-in`.
 - Não reescreva histórico compartilhado nem altere datas.
 - Push, criação de repositório, PR e merge só com autorização explícita do operador.
