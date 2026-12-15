@@ -12,7 +12,7 @@
     "F02"
   ],
   "blockedFeatures": [],
-  "nextWave": 4,
+  "nextWave": 5,
   "parallelWave": {
     "wave": 5,
     "features": [
@@ -26,12 +26,12 @@
     "XF-01",
     "XF-02",
     "XF-03",
-    "XF-04"
-  ],
-  "crossFeaturePending": [
+    "XF-04",
     "XF-05",
     "XF-06",
-    "XF-07",
+    "XF-07"
+  ],
+  "crossFeaturePending": [
     "XF-08",
     "XF-09",
     "XF-10",
@@ -112,7 +112,6 @@
       "latestEvaluation": "docs/features/F03/evaluations/2026-12-15-01.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
-        "XF-07",
         "XF-10",
         "XF-14",
         "XF-18",
@@ -126,8 +125,8 @@
       "id": "F04",
       "name": "Cancellation & Refund",
       "wave": 4,
-      "status": "planned",
-      "branch": null,
+      "status": "implemented-awaiting-integration",
+      "branch": "feature/F04-cancellation-refund",
       "dependencies": [
         "F01",
         "F02",
@@ -136,12 +135,17 @@
       "spec": "docs/features/F04/spec.md",
       "plan": "docs/features/F04/plan.md",
       "contract": "docs/features/F04/contract.md",
-      "implementedCommit": null,
-      "evaluatedCommit": null,
-      "latestEvaluation": null,
-      "evaluationResult": null,
-      "pendingDependencies": [],
-      "integrationCommit": null,
+      "implementedCommit": "8bac5478ee069205d71262e8f5064c95cf1c0762",
+      "evaluatedCommit": "8bac5478ee069205d71262e8f5064c95cf1c0762",
+      "latestEvaluation": "docs/features/F04/evaluations/2026-12-15-01.md",
+      "evaluationResult": "PASS",
+      "pendingDependencies": [
+        "XF-11",
+        "XF-15",
+        "XF-20",
+        "XF-24"
+      ],
+      "integrationCommit": "248643c89cf2997055004dd01a53dc3d224d8d8a",
       "pullRequest": null
     },
     {

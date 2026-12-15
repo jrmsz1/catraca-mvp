@@ -1,6 +1,6 @@
 # ADR-006: Idempotência
 
-**Status.** Aceita. Comprovada para pagamento em F03. Cancelamento e check-in dependem de F04 e F05.
+**Status.** Aceita. Comprovada para pagamento em F03 e para cancelamento em F04. Check-in depende de F05.
 
 **Contexto.** A Outbox entrega pelo menos uma vez, e o worker pode cair em qualquer ponto.
 

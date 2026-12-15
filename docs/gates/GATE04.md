@@ -32,16 +32,4 @@ F03 já resiste ao cancelamento: o desfecho tardio, o despacho de Saga cancelada
 - **BLOCK**: avaliação independente impossível ou item não executado.
 - **FAIL**: cancelamento revertido, ingresso ativo em evento cancelado ou organizador alheio capaz de cancelar.
 
-# Preparação da Wave 5 (F05 + F07)
-
-Não executar antes do GATE04. Protocolo: [ADR-008](../architecture/ADR-008-agent-parallelism.md).
-
-| Pendência | Responsável |
-|---|---|
-| Autorizar repositório público, push das branches, PRs e merges | Operador |
-| Criar o repositório no GitHub; `gh` não está instalado no WSL | Operador, ou agente com autorização |
-| Nome do projeto Compose do gate configurável, para dois gates simultâneos | Gate de preparação, na main |
-| Congelar `packages/contracts`, `apps/api/src/tickets` e migrações no commit de partida | Gate de preparação |
-| Decidir se `getTicketViewByCode` (hoje só usada em teste) serve a F05 ou sai | Gate de preparação |
-
-Os dois implementadores precisam ser agentes distintos, iniciados juntos a partir do mesmo commit, com commits feitos no momento do trabalho. A prova exigida pelo enunciado é a lista de commits de cada PR no GitHub.
+Próximo: [GATE05](GATE05.md), a wave paralela.

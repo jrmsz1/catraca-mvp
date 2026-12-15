@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído em modo agente.
 
-> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos) e F03 (compra pelo participante, lotação e pagamento simulado) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem cancelamento, check-in, painel, API de parceiros nem telas (F04 a F08). Acompanhe em [`project-state.json`](project-state.json).
+> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos) F03 (compra pelo participante, lotação e pagamento simulado) e F04 (cancelamento com estorno) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem check-in, painel, API de parceiros nem telas (F05 a F08). Acompanhe em [`project-state.json`](project-state.json).
 
 ## Como rodar
 
