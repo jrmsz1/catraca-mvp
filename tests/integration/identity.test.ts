@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { connect } from 'node:net';
+import { connect, type AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import Fastify from 'fastify';
+import { buildApp } from '@catraca/api/app.ts';
 import { installErrorHandling } from '@catraca/api/http/errors.ts';
 import { createGuards, sessionUser } from '@catraca/api/identity/guards.ts';
 import { seed } from '@catraca/api/seed.ts';
@@ -180,4 +181,23 @@ test('requisição que o parser HTTP recusa também recebe o formato {"error"}',
     assert.equal(Number(response.split(' ')[1]), status, raw.slice(0, 60));
     assert.ok(response.includes(`{"error":"${error}"}`), response);
   }
+});
+
+test('requisição em curso quando a API encerra é atendida no formato normal', async () => {
+  const app = buildApp({ pool: api.pool });
+  await app.listen({ host: '127.0.0.1', port: 0 });
+  const { port } = app.server.address() as AddressInfo;
+  let received = '';
+  const socket = connect(port, '127.0.0.1');
+  const closed = new Promise((resolve) => socket.on('data', (chunk) => (received += chunk)).on('close', resolve));
+  const accepted = new Promise((resolve) => app.server.once('connection', resolve));
+  socket.write('GET /api/auth/me HTTP/1.1\r\nHost: x\r\n');
+  await accepted;
+  await new Promise((resolve) => setTimeout(resolve, 50)); // o servidor precisa ler o início antes de encerrar
+  const closing = app.close();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  socket.write('Connection: close\r\n\r\n');
+  await Promise.all([closing, closed]);
+  assert.match(received, /^HTTP\/1\.1 401 /);
+  assert.ok(received.includes('{"error":"unauthorized"}'), received);
 });

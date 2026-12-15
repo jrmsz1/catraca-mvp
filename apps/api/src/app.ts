@@ -11,6 +11,8 @@ export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolea
     clientErrorHandler: sendProtocolError,
     // Requisição sem Host segue para as rotas, em vez do 400 sem corpo do Node.
     http: { requireHostHeader: false },
+    // No encerramento, requisição em curso termina normalmente; o pool só fecha depois (onClose).
+    return503OnClosing: false,
   });
   installErrorHandling(app);
   app.decorateRequest('user', null);
