@@ -1,12 +1,21 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { installErrorHandling } from './http/errors.ts';
+import { createGuards } from './identity/guards.ts';
+import { identityRoutes } from './identity/routes.ts';
 import type { Pool } from './infrastructure/database/pool.ts';
 
-export function buildApp(deps: { pool: Pick<Pool, 'query'>; logger?: boolean }): FastifyInstance {
-  const app = Fastify({ logger: deps.logger ?? false });
+export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolean }): FastifyInstance {
+  const app = Fastify({ logger });
+  installErrorHandling(app);
+  app.decorateRequest('user', null);
+  // Recarregar a página precisa mostrar o estado atual, e respostas privadas não podem ficar em cache.
+  app.addHook('onRequest', async (_request, reply) => {
+    reply.header('cache-control', 'no-store');
+  });
 
   app.get('/api/health', async (request, reply) => {
     try {
-      await deps.pool.query('SELECT 1 FROM schema_migrations LIMIT 1');
+      await pool.query('SELECT 1 FROM schema_migrations LIMIT 1');
       return { status: 'ok' };
     } catch (error) {
       request.log.error(error);
@@ -14,5 +23,7 @@ export function buildApp(deps: { pool: Pick<Pool, 'query'>; logger?: boolean }):
     }
   });
 
+  const guards = createGuards(pool);
+  identityRoutes(app, { pool, guards });
   return app;
 }
