@@ -31,7 +31,7 @@ in_tests npm run test:integration
 step "Testes de concorrência"
 in_tests npm run test:concurrency
 
-step "Pagamento no modo padrão (cerca de 40 s)"
+step "Pagamento e cancelamento no modo padrão (cerca de 50 s)"
 in_tests npm run test:e2e
 
 step "Queda do worker: parado antes de processar e morto durante um pagamento lento"
@@ -40,8 +40,9 @@ in_tests node --test tests/recovery/1-worker-stopped.test.ts
 docker compose up -d --wait worker
 in_tests node --test tests/recovery/2-worker-back.test.ts
 docker compose kill --signal SIGKILL worker
+in_tests node --test tests/recovery/3-cancel-without-worker.test.ts
 docker compose up -d --wait worker
-in_tests node --test tests/recovery/3-worker-killed.test.ts
+in_tests node --test tests/recovery/4-worker-killed.test.ts
 
 step "Seed repetida, derrubada e nova subida"
 ./scripts/seed.sh

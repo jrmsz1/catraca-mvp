@@ -26,6 +26,11 @@ A margem de 1 a 2 s cobre o intervalo dos laços e mantém o total dentro da fai
 
 **Falha no desfecho.** `attempts + 1`, `last_error` e `available_at` adiado com espera exponencial até 30 s. `due_at` não muda.
 
+**Trabalho bloqueado.** Nenhuma tentativa é infinita em silêncio:
+- *Identificação*: `attempts` e `last_error` em cada linha, log por falha, e `stalled` no health do worker para atraso acima de 60 s.
+- *Após cancelamento*: a Saga cancelada sem cobrança é concluída no primeiro despacho, sem acionar o gateway, mesmo que o payload tenha defeito. Com cobrança em andamento, resta um único desfecho, que só registra o resultado e a compensação.
+- *Falha técnica*: nunca vira `declined`. O ingresso segue `pending`, ou no estado em que o cancelamento o deixou, e o item é repetido com espera de até 30 s.
+
 **Testes rápidos.** A latência é parâmetro da função do gateway e só muda em teste automatizado. Não existe variável de ambiente para isso, portanto o modo padrão não pode ficar acelerado por engano.
 
 **Justificativa.** O reinício não exige recuperação especial: o laço lê o que venceu.

@@ -66,15 +66,19 @@ test('lotação e preço precisam ser positivos (R01)', async () => {
   await assert.rejects(db.pool.query('UPDATE events SET price_cents = 0 WHERE id = $1', [event]), violatesCheck);
 });
 
-test('preço pago é imutável e check-in só vale uma vez, em confirmado', async () => {
+test('preço pago é imutável e check-in só vale uma vez, e só em confirmado', async () => {
   const pending = await ticketIn('pending');
   await assert.rejects(db.pool.query('UPDATE tickets SET price_cents = 1 WHERE id = $1', [pending]), violatesCheck);
   const checkIn = 'UPDATE tickets SET checked_in_at = clock_timestamp() WHERE id = $1';
-  await assert.rejects(db.pool.query(checkIn, [pending]), violatesCheck);
+  for (const id of [pending, await ticketIn('declined'), await ticketIn('cancelled'), await ticketIn('refunded')]) {
+    await assert.rejects(db.pool.query(checkIn, [id]), violatesCheck);
+  }
   const confirmed = await ticketIn('confirmed');
   await db.pool.query(checkIn, [confirmed]);
   await assert.rejects(db.pool.query(checkIn, [confirmed]), violatesCheck);
   await db.pool.query(`UPDATE tickets SET status = 'refunded' WHERE id = $1`, [confirmed]);
+  const { rows } = await db.pool.query('SELECT checked_in_at IS NOT NULL AS kept FROM tickets WHERE id = $1', [confirmed]);
+  assert.equal(rows[0].kept, true, 'estorno preserva o histórico de check-in');
 });
 
 test('compra sem Saga e Outbox é desfeita no COMMIT', async () => {

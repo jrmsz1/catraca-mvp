@@ -9,7 +9,7 @@ after(() => db.drop());
 
 test('banco vazio recebe todas as migrações uma única vez, mesmo com execuções simultâneas', async () => {
   const runs = await Promise.all([migrate(db.pool), migrate(db.pool), migrate(db.pool)]);
-  assert.deepEqual(runs.flat(), ['0001_foundation.sql']);
+  assert.deepEqual(runs.flat(), ['0001_foundation.sql', '0002_checkin_only_confirmed.sql']);
   assert.deepEqual(await migrate(db.pool), []);
   const { rows } = await db.pool.query(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`);
   assert.deepEqual(rows.map((r) => r.table_name).sort(), [

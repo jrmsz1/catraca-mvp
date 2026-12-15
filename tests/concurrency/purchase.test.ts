@@ -4,7 +4,7 @@ import { after, before, test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { BURST } from '../fixtures/scenarios.ts';
 import { startApi, type Session } from '../support/http.ts';
-import { buy, cancelFixture, editEvent, publishEvent, salesViolations } from '../support/sales.ts';
+import { buy, cancelSales, editEvent, publishEvent, salesViolations } from '../support/sales.ts';
 
 let api: Awaited<ReturnType<typeof startApi>>;
 let a: Session;
@@ -55,12 +55,12 @@ test('compra disputando com mudança de lotação termina sempre coerente (20 ro
   console.log('desfechos da edição:', outcomes);
 });
 
-test('compra disputando com cancelamento não deixa ingresso ativo (20 rodadas, cancelamento por fixture)', async () => {
+test('compra disputando com cancelamento não deixa ingresso ativo (20 rodadas)', async () => {
   let before = 0;
   let afterwards = 0;
   for (let round = 0; round < 20; round++) {
     const event = await publishEvent(a, 30);
-    const [sales] = await Promise.all([burst(event, 30, 1), setTimeout(5 + round).then(() => cancelFixture(api.pool, event))]);
+    const [sales] = await Promise.all([burst(event, 30, 1), setTimeout(5 + round).then(() => cancelSales(a, event))]);
     assert.deepEqual(Object.keys(sales).filter((s) => !['202', '404'].includes(s)), []);
     before += sales[202] ?? 0;
     afterwards += sales[404] ?? 0;

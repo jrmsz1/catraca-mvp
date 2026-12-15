@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test';
 import { purchaseTicket } from '@catraca/api/tickets/purchase-ticket.ts';
 import { getTicketView, getTicketViewByCode } from '@catraca/api/tickets/views.ts';
 import { startApi, type Session } from '../support/http.ts';
-import { buy, cancelFixture, editEvent, publishEvent, salesViolations } from '../support/sales.ts';
+import { buy, cancelSales, editEvent, publishEvent, salesViolations } from '../support/sales.ts';
 
 let api: Awaited<ReturnType<typeof startApi>>;
 let a: Session;
@@ -97,7 +97,7 @@ test('rascunho, cancelado e inexistente recusam compra; publicado aceita (XF-03)
     name: 'Rascunho', venue: 'Bar', startsAt: '2030-01-15T21:00:00-03:00', capacity: 5, priceCents: 100,
   })).body.id;
   const cancelled = await publishEvent(a, 5);
-  await cancelFixture(api.pool, cancelled);
+  await cancelSales(a, cancelled);
   for (const id of [draft, cancelled, 'evt_inexistente']) {
     const { status, body } = await buy(p, id);
     assert.deepEqual([status, body], [404, { error: 'event_not_available' }], id);

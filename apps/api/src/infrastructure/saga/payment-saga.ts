@@ -11,15 +11,15 @@ import { decideSettlement } from './settlement.ts';
 
 /** Registra a cobrança no gateway e conclui a mensagem, na mesma transação. */
 export async function dispatchPayment(pool: Pool, gateway: Gateway, message: ClaimedMessage): Promise<void> {
-  const { cardLast4 } = message.payload;
   if (message.eventType !== PAYMENT_REQUESTED) throw new Error(`evento desconhecido: ${message.eventType}`);
-  if (typeof cardLast4 !== 'string' || !/^[0-9]{4}$/.test(cardLast4)) throw new Error('mensagem sem os dígitos do cartão');
   const sagaId = message.aggregateId;
 
   await withTransaction(pool, async (client) => {
     const { rows } = await client.query<{ state: SagaState }>('SELECT state FROM purchase_sagas WHERE id = $1 FOR UPDATE', [sagaId]);
     if (!rows[0]) throw new Error(`Saga inexistente: ${sagaId}`);
     if (rows[0].state === 'requested') {
+      const { cardLast4 } = message.payload;
+      if (typeof cardLast4 !== 'string' || !/^[0-9]{4}$/.test(cardLast4)) throw new Error('mensagem sem os dígitos do cartão');
       const { outcome, latencyMs } = gateway(cardLast4);
       await client.query(
         `INSERT INTO payment_attempts (id, saga_id, idempotency_key, planned_outcome, due_at, available_at)
