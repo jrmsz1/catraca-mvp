@@ -25,6 +25,15 @@ test('web serve a aplicação e encaminha /api para a API', async () => {
   assert.equal((await fetch(`${base}/api/health`)).status, 200);
 });
 
+test('pelo endereço público, URL malformada e corpo grande demais mantêm o formato de erro da API', async () => {
+  const base = requireEnv('WEB_URL');
+  const huge = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'x'.repeat(1_100_000) }) };
+  for (const response of [await fetch(`${base}/api/auth/%FF`), await fetch(`${base}/api/auth/login`, huge)]) {
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), { error: 'invalid_request' });
+  }
+});
+
 test('a subida deixa exatamente uma cópia de cada registro da seed', async () => {
   const { rows } = await pool.query(
     'SELECT (SELECT count(*)::int FROM users) AS users, (SELECT count(*)::int FROM partner_api_keys) AS keys',

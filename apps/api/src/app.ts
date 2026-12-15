@@ -1,12 +1,29 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import { installErrorHandling, sendProtocolError, sendRouterError } from './http/errors.ts';
+import { createGuards } from './identity/guards.ts';
+import { identityRoutes } from './identity/routes.ts';
 import type { Pool } from './infrastructure/database/pool.ts';
 
-export function buildApp(deps: { pool: Pick<Pool, 'query'>; logger?: boolean }): FastifyInstance {
-  const app = Fastify({ logger: deps.logger ?? false });
+export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolean }): FastifyInstance {
+  const app = Fastify({
+    logger,
+    frameworkErrors: (error, _request, reply) => sendRouterError(error, reply as unknown as FastifyReply),
+    clientErrorHandler: sendProtocolError,
+    // Requisição sem Host segue para as rotas, em vez do 400 sem corpo do Node.
+    http: { requireHostHeader: false },
+    // No encerramento, requisição em curso termina normalmente; o pool só fecha depois (onClose).
+    return503OnClosing: false,
+  });
+  installErrorHandling(app);
+  app.decorateRequest('user', null);
+  // Recarregar a página precisa mostrar o estado atual, e respostas privadas não podem ficar em cache.
+  app.addHook('onRequest', async (_request, reply) => {
+    reply.header('cache-control', 'no-store');
+  });
 
   app.get('/api/health', async (request, reply) => {
     try {
-      await deps.pool.query('SELECT 1 FROM schema_migrations LIMIT 1');
+      await pool.query('SELECT 1 FROM schema_migrations LIMIT 1');
       return { status: 'ok' };
     } catch (error) {
       request.log.error(error);
@@ -14,5 +31,7 @@ export function buildApp(deps: { pool: Pick<Pool, 'query'>; logger?: boolean }):
     }
   });
 
+  const guards = createGuards(pool);
+  identityRoutes(app, { pool, guards });
   return app;
 }
