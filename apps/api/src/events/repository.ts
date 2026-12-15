@@ -1,5 +1,6 @@
 import type { EventStatus, EventView } from '@catraca/contracts';
 import { HttpError } from '../http/errors.ts';
+import { toSaoPaulo } from '../http/time.ts';
 import type { Client, Pool } from '../infrastructure/database/pool.ts';
 import { availableSeats, lockEvent, occupiedSeatsSql, type LockedEvent } from '../tickets/occupancy.ts';
 
@@ -15,10 +16,6 @@ interface EventRow {
 }
 
 const notFound = (): HttpError => new HttpError(404, 'not_found');
-
-const SAO_PAULO_OFFSET_MS = 3 * 60 * 60 * 1000;
-const toSaoPaulo = (date: Date): string =>
-  `${new Date(date.getTime() - SAO_PAULO_OFFSET_MS).toISOString().slice(0, 19)}-03:00`;
 
 async function findEvents(db: Client | Pool, where: string, params: unknown[]): Promise<EventView[]> {
   const { rows } = await db.query<EventRow>(

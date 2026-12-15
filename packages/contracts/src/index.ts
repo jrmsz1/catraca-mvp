@@ -107,6 +107,15 @@ export interface TicketView {
   checkedIn: boolean;
 }
 
+/** Provida por F03: "Meus ingressos" (R09). */
+export interface MyTicketView extends TicketView {
+  eventName: string;
+  /** ISO 8601 no horário de São Paulo (-03:00). */
+  startsAt: string;
+  /** Preço pago na compra, não o atual. */
+  priceCents: number;
+}
+
 /** Provida por F06 (R12). Receita em centavos. */
 export interface DashboardView {
   confirmed: number;
