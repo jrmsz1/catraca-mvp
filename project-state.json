@@ -1,15 +1,18 @@
 {
   "project": "catraca-mvp",
-  "globalStatus": "foundation",
+  "globalStatus": "in_development",
   "lastApprovedGate": "GATE01",
   "head": {
     "note": "Commit de fechamento do último gate aprovado. O commit que grava este campo é necessariamente posterior.",
     "commit": "76dbe99384dab60fd9a72dcee9281273ef30f456",
     "tree": "0c16a017073b7e670d52dbf7d61667f2013de8f4"
   },
-  "completedFeatures": [],
+  "completedFeatures": [
+    "F01",
+    "F02"
+  ],
   "blockedFeatures": [],
-  "nextWave": 1,
+  "nextWave": 3,
   "parallelWave": {
     "wave": 5,
     "features": [
@@ -19,8 +22,10 @@
     "status": "planned",
     "pullRequests": []
   },
+  "crossFeatureVerified": [
+    "XF-01"
+  ],
   "crossFeaturePending": [
-    "XF-01",
     "XF-02",
     "XF-03",
     "XF-04",
@@ -55,30 +60,38 @@
       "id": "F01",
       "name": "Identity & Access",
       "wave": 1,
-      "status": "planned",
-      "branch": null,
+      "status": "done",
+      "branch": "feature/F01-identity-access",
       "dependencies": [],
       "spec": "docs/features/F01/spec.md",
       "plan": "docs/features/F01/plan.md",
       "contract": "docs/features/F01/contract.md",
-      "latestEvaluation": null,
-      "evaluatedCommit": null,
+      "implementedCommit": "317a96fe7339e4bc6e0634053f9db91314187024",
+      "evaluatedCommit": "317a96fe7339e4bc6e0634053f9db91314187024",
+      "latestEvaluation": "docs/features/F01/evaluations/2026-12-15-04.md",
+      "evaluationResult": "PASS",
+      "pendingDependencies": [],
+      "integrationCommit": "91cfa5b710e3a1ba2fad4e30440dfddafa19735f",
       "pullRequest": null
     },
     {
       "id": "F02",
       "name": "Event Lifecycle",
       "wave": 2,
-      "status": "planned",
-      "branch": null,
+      "status": "done",
+      "branch": "feature/F02-event-lifecycle",
       "dependencies": [
         "F01"
       ],
       "spec": "docs/features/F02/spec.md",
       "plan": "docs/features/F02/plan.md",
       "contract": "docs/features/F02/contract.md",
-      "latestEvaluation": null,
-      "evaluatedCommit": null,
+      "implementedCommit": "d11256f7d738207795f34536b98d318f45f879ab",
+      "evaluatedCommit": "d11256f7d738207795f34536b98d318f45f879ab",
+      "latestEvaluation": "docs/features/F02/evaluations/2026-12-15-02.md",
+      "evaluationResult": "PASS",
+      "pendingDependencies": [],
+      "integrationCommit": "289e85d5e11ab9d96804a5446318af0068de8562",
       "pullRequest": null
     },
     {
@@ -94,8 +107,12 @@
       "spec": "docs/features/F03/spec.md",
       "plan": "docs/features/F03/plan.md",
       "contract": "docs/features/F03/contract.md",
-      "latestEvaluation": null,
+      "implementedCommit": null,
       "evaluatedCommit": null,
+      "latestEvaluation": null,
+      "evaluationResult": null,
+      "pendingDependencies": [],
+      "integrationCommit": null,
       "pullRequest": null
     },
     {
@@ -112,8 +129,12 @@
       "spec": "docs/features/F04/spec.md",
       "plan": "docs/features/F04/plan.md",
       "contract": "docs/features/F04/contract.md",
-      "latestEvaluation": null,
+      "implementedCommit": null,
       "evaluatedCommit": null,
+      "latestEvaluation": null,
+      "evaluationResult": null,
+      "pendingDependencies": [],
+      "integrationCommit": null,
       "pullRequest": null
     },
     {
@@ -131,8 +152,12 @@
       "spec": "docs/features/F05/spec.md",
       "plan": "docs/features/F05/plan.md",
       "contract": "docs/features/F05/contract.md",
-      "latestEvaluation": null,
+      "implementedCommit": null,
       "evaluatedCommit": null,
+      "latestEvaluation": null,
+      "evaluationResult": null,
+      "pendingDependencies": [],
+      "integrationCommit": null,
       "pullRequest": null
     },
     {
@@ -151,8 +176,12 @@
       "spec": "docs/features/F06/spec.md",
       "plan": "docs/features/F06/plan.md",
       "contract": "docs/features/F06/contract.md",
-      "latestEvaluation": null,
+      "implementedCommit": null,
       "evaluatedCommit": null,
+      "latestEvaluation": null,
+      "evaluationResult": null,
+      "pendingDependencies": [],
+      "integrationCommit": null,
       "pullRequest": null
     },
     {
@@ -169,8 +198,12 @@
       "spec": "docs/features/F07/spec.md",
       "plan": "docs/features/F07/plan.md",
       "contract": "docs/features/F07/contract.md",
-      "latestEvaluation": null,
+      "implementedCommit": null,
       "evaluatedCommit": null,
+      "latestEvaluation": null,
+      "evaluationResult": null,
+      "pendingDependencies": [],
+      "integrationCommit": null,
       "pullRequest": null
     },
     {
@@ -190,8 +223,12 @@
       "spec": "docs/features/F08/spec.md",
       "plan": "docs/features/F08/plan.md",
       "contract": "docs/features/F08/contract.md",
-      "latestEvaluation": null,
+      "implementedCommit": null,
       "evaluatedCommit": null,
+      "latestEvaluation": null,
+      "evaluationResult": null,
+      "pendingDependencies": [],
+      "integrationCommit": null,
       "pullRequest": null
     }
   ]

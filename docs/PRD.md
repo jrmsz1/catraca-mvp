@@ -1,7 +1,7 @@
 # PRD: Catraca MVP
 
 Fonte de autoridade: [`docs/brief.md`](brief.md) (enunciado oficial). Se este PRD divergir do enunciado, o enunciado vence.
-Estado atual: somente a Wave 0 (fundação) está implementada. Tudo que é atribuído a F01–F08 é planejado.
+O estado de cada feature está em [`project-state.json`](../project-state.json), não neste documento.
 
 ## 1. Visão e problema
 

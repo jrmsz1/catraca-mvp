@@ -9,10 +9,11 @@ const unique = (text: string, pattern: RegExp): string[] => [...new Set(text.mat
 interface Feature {
   id: string; name: string; wave: number; status: string; dependencies: string[];
   spec: string; plan: string; contract: string;
-  latestEvaluation: string | null; evaluatedCommit: string | null; pullRequest: string | null;
+  implementedCommit: string | null; evaluatedCommit: string | null; latestEvaluation: string | null;
+  evaluationResult: string | null; pendingDependencies: string[]; integrationCommit: string | null; pullRequest: string | null;
 }
 const state = JSON.parse(read('project-state.json')) as {
-  features: Feature[]; completedFeatures: string[]; blockedFeatures: string[]; nextWave: number;
+  features: Feature[]; crossFeatureVerified: string[]; crossFeaturePending: string[]; completedFeatures: string[]; blockedFeatures: string[]; nextWave: number;
 };
 const byId = new Map(state.features.map((f) => [f.id, f]));
 const prd = read('docs/PRD.md');
@@ -115,9 +116,22 @@ test('estado não declara conclusão sem relatório aprovado', () => {
     assert.ok(['planned', 'in_progress', 'in_evaluation', 'implemented-awaiting-integration', 'blocked', 'done'].includes(f.status), f.status);
     if (f.latestEvaluation) assert.ok(existsSync(f.latestEvaluation), f.latestEvaluation);
     if (f.status === 'done') {
-      assert.ok(f.latestEvaluation && f.evaluatedCommit, f.id);
-      assert.match(read(f.latestEvaluation), /Veredito: PASS\s*$/m);
+      assert.ok(f.latestEvaluation && f.evaluatedCommit && f.integrationCommit, f.id);
+      assert.deepEqual([f.evaluationResult, f.pendingDependencies, f.implementedCommit], ['PASS', [], f.evaluatedCommit], f.id);
+      const report = read(f.latestEvaluation);
+      assert.match(report, /^- Veredito: PASS\s*$/m);
+      assert.ok(report.includes(`- Commit avaliado: ${f.evaluatedCommit}`), `${f.id}: relatório de outro commit`);
+      const newest = readdirSync(`docs/features/${f.id}/evaluations`).filter((n) => n.endsWith('.md')).sort().at(-1);
+      assert.ok(f.latestEvaluation.endsWith(`/${newest}`), `${f.id}: há relatório mais recente`);
     }
+  }
+});
+
+test('todo critério cross-feature está verificado ou pendente, e só conta como verificado com a feature do contrato concluída', () => {
+  assert.deepEqual([...state.crossFeatureVerified, ...state.crossFeaturePending].sort(), crossCriteria.map((r) => r[0]).sort());
+  for (const id of state.crossFeatureVerified) {
+    const owner = crossCriteria.find((r) => r[0] === id)![4]!;
+    assert.equal(byId.get(owner)!.status, 'done', id);
   }
 });
 

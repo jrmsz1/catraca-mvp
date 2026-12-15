@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído em modo agente.
 
-> **Estado: fundação (GATE01).** Banco, harness, seed, contratos e especificações estão prontos. As features F01 a F08 ainda **não** foram implementadas: não há login, venda nem API de parceiros em funcionamento. Acompanhe em [`project-state.json`](project-state.json).
+> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis) e F02 (criação, edição, publicação e vitrine de eventos) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem venda, cancelamento, check-in, painel, API de parceiros nem telas (F03 a F08). Acompanhe em [`project-state.json`](project-state.json).
 
 ## Como rodar
 

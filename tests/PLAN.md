@@ -2,10 +2,10 @@
 
 | Pasta | Situação | Conteúdo |
 |---|---|---|
-| `apps/api/tests` | Implementado para a fundação | Unitários, sem banco |
+| `apps/api/tests` | Fundação, F01 e F02 | Unitários, sem banco |
 | `tests/foundation` | Implementado | Documentos, rastreabilidade, grafo e segredos |
-| `tests/integration` | Implementado para a fundação | Migrações, esquema, seed e serviços reais |
-| `tests/concurrency` | Só o protocolo de lock | Não certifica R07 no produto |
+| `tests/integration` | Fundação, F01, F02 e F01 × F02 | Migrações, esquema, seed, serviços reais e rotas HTTP |
+| `tests/concurrency` | Protocolo de lock e edição de lotação (F02) | Não certifica R07 no produto |
 | `tests/evaluator-flow` | Vazio | F08 automatiza os passos 1 a 16 |
 
 Testes futuros, criados junto com o comportamento e nunca antes dele. Dados em `tests/fixtures/scenarios.ts`.
