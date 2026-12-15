@@ -1,4 +1,6 @@
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import { organizerEventRoutes } from './events/organizer-routes.ts';
+import { publicEventRoutes } from './events/public-routes.ts';
 import { installErrorHandling, sendProtocolError, sendRouterError } from './http/errors.ts';
 import { createGuards } from './identity/guards.ts';
 import { identityRoutes } from './identity/routes.ts';
@@ -33,5 +35,7 @@ export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolea
 
   const guards = createGuards(pool);
   identityRoutes(app, { pool, guards });
+  organizerEventRoutes(app, { pool, guards });
+  publicEventRoutes(app, { pool });
   return app;
 }

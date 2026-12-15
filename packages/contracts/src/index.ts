@@ -85,6 +85,19 @@ export interface PaymentRequestedPayload {
 }
 
 // ---------- Leituras compartilhadas ----------
+/** Provida por F02, tanto na vitrine quanto na área do organizador. */
+export interface EventView {
+  id: string;
+  name: string;
+  venue: string;
+  /** ISO 8601 no horário de São Paulo (-03:00). */
+  startsAt: string;
+  capacity: number;
+  priceCents: number;
+  status: EventStatus;
+  availableSeats: number;
+}
+
 /** Provida por F03; única interpretação do ingresso para F05, F06, F07 e F08. */
 export interface TicketView {
   ticketId: string;
