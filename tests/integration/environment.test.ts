@@ -13,10 +13,12 @@ test('API responde health consultando o banco', async () => {
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
-test('worker responde health e declara que ainda não há consumidor', async () => {
+test('worker responde health com os dois laços de pagamento ativos', async () => {
   const response = await fetch(requireEnv('WORKER_URL'));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { status: 'ok', consumers: [] });
+  assert.deepEqual(await response.json(), {
+    status: 'ok', consumers: ['payment-dispatch', 'payment-settlement'], stalled: 0,
+  });
 });
 
 test('web serve a aplicação e encaminha /api para a API', async () => {

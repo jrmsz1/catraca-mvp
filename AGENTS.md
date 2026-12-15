@@ -17,7 +17,7 @@ Bash em Linux, macOS ou WSL2. No Windows, trabalhe no filesystem do WSL, nunca e
 | Reaplicar migração e seed | `./scripts/seed.sh` |
 | Tipos e testes unitários no host, opcional | `npm ci && npm run typecheck && npm run test:unit` |
 
-O gate usa o projeto Compose `catraca-gate` e a porta 18080: pode rodar com o produto no ar.
+O gate usa o projeto Compose `catraca-gate` e a porta 18080: pode rodar com o produto no ar. Leva cerca de 3 minutos, porque mede o gateway no modo padrão e derruba o worker de propósito.
 
 ## Mapa
 

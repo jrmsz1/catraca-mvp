@@ -2,19 +2,18 @@
 
 | Pasta | Situação | Conteúdo |
 |---|---|---|
-| `apps/api/tests` | Fundação, F01 e F02 | Unitários, sem banco |
+| `apps/api/tests` | Fundação, F01, F02 e F03 | Unitários, sem banco |
 | `tests/foundation` | Implementado | Documentos, rastreabilidade, grafo e segredos |
-| `tests/integration` | Fundação, F01, F02 e F01 × F02 | Migrações, esquema, seed, serviços reais e rotas HTTP |
-| `tests/concurrency` | Protocolo de lock e edição de lotação (F02) | Não certifica R07 no produto |
+| `tests/integration` | Fundação, F01, F02, F03 e F01 × F02 | Migrações, esquema, seed, serviços reais e rotas HTTP |
+| `tests/concurrency` | Protocolo de lock, edição de lotação (F02) e compra (F03) | R07 pela rota do participante; a rota do parceiro é de F07 |
+| `tests/e2e` | F03 | Latências do gateway no modo padrão |
+| `tests/recovery` | F03 | Worker parado e morto; as fases são conduzidas por `scripts/gate.sh` |
 | `tests/evaluator-flow` | Vazio | F08 automatiza os passos 1 a 16 |
 
 Testes futuros, criados junto com o comportamento e nunca antes dele. Dados em `tests/fixtures/scenarios.ts`.
 
 | Assunto | Feature | Arquivo previsto | Itens de contrato |
 |---|---|---|---|
-| Compra concorrente | F03 | `tests/concurrency/purchase.test.ts` | F03-C03 |
-| Outbox | F03 | `tests/integration/outbox.test.ts` | F03-C07, F03-C08, F03-C09 |
-| Saga | F03 | `tests/integration/saga.test.ts` | F03-C04, F03-C05, F03-C09 |
 | Cancelamento | F04 | `tests/{integration,concurrency}/cancellation.test.ts` | F04-C01 a F04-C08 |
 | Check-in | F05 | `tests/integration/checkin.test.ts` | F05-C01 a F05-C07 |
 | Painel | F06 | `tests/{integration,concurrency}/dashboard.test.ts` | F06-C01 a F06-C08 |
