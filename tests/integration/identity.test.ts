@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { connect } from 'node:net';
 import { after, before, test } from 'node:test';
 import Fastify from 'fastify';
 import { installErrorHandling } from '@catraca/api/http/errors.ts';
@@ -156,4 +157,27 @@ test('erros gerados pelo próprio framework também seguem o formato {"error"}',
   assert.deepEqual([missing.status, missing.body], [404, { error: 'not_found' }]);
   const huge = await session.call('POST', '/api/auth/login', { email: 'x'.repeat(1_100_000), password: 'x' });
   assert.deepEqual([huge.status, huge.body], [422, invalid]);
+});
+
+test('requisição que o parser HTTP recusa também recebe o formato {"error"}', async () => {
+  const send = (raw: string) =>
+    new Promise<string>((resolve, reject) => {
+      let received = '';
+      const socket = connect(Number(new URL(api.base).port), '127.0.0.1', () => socket.write(raw));
+      socket.on('data', (chunk) => (received += chunk)).on('close', () => resolve(received)).on('error', reject);
+    });
+  const rest = 'Connection: close\r\n\r\n';
+  const cases: Array<[string, number, string]> = [
+    [`FOO /api/auth/me HTTP/1.1\r\nHost: x\r\n${rest}`, 400, 'invalid_request'],
+    [`GET /api/auth/me HTTP/1.1\r\nHost: x\r\nA: ${'a'.repeat(20_000)}\r\n${rest}`, 431, 'invalid_request'],
+    [`POST /api/auth/login HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\n${rest}`, 400, 'invalid_request'],
+    [`POST /api/auth/login HTTP/1.1\r\nHost: x\r\nExpect: algo\r\n${rest}`, 417, 'invalid_request'],
+    [`GET /api/auth/me HTTP/1.1\r\n${rest}`, 401, 'unauthorized'],
+    [`GET /api/${'x'.repeat(500)} HTTP/1.1\r\nHost: x\r\n${rest}`, 404, 'not_found'],
+  ];
+  for (const [raw, status, error] of cases) {
+    const response = await send(raw);
+    assert.equal(Number(response.split(' ')[1]), status, raw.slice(0, 60));
+    assert.ok(response.includes(`{"error":"${error}"}`), response);
+  }
 });

@@ -44,6 +44,7 @@ export async function startApi() {
   await app.listen({ host: '127.0.0.1', port: 0 });
   const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
   return {
+    base,
     pool: db.pool,
     anonymous: () => new Session(base),
     async login(role: 'a' | 'b' | 'participant'): Promise<Session> {

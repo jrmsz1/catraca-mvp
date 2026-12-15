@@ -1,5 +1,5 @@
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
-import { installErrorHandling, sendRouterError } from './http/errors.ts';
+import { installErrorHandling, sendProtocolError, sendRouterError } from './http/errors.ts';
 import { createGuards } from './identity/guards.ts';
 import { identityRoutes } from './identity/routes.ts';
 import type { Pool } from './infrastructure/database/pool.ts';
@@ -8,6 +8,9 @@ export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolea
   const app = Fastify({
     logger,
     frameworkErrors: (error, _request, reply) => sendRouterError(error, reply as unknown as FastifyReply),
+    clientErrorHandler: sendProtocolError,
+    // Requisição sem Host segue para as rotas, em vez do 400 sem corpo do Node.
+    http: { requireHostHeader: false },
   });
   installErrorHandling(app);
   app.decorateRequest('user', null);
