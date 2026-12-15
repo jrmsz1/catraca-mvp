@@ -9,12 +9,14 @@ export interface LockedEvent {
   status: EventStatus;
   capacity: number;
   priceCents: number;
+  startsAt: Date;
 }
 
 /** Primeiro lock de toda transação que altera ocupação, lotação ou estado do evento. */
 export async function lockEvent(client: Client, eventId: string): Promise<LockedEvent | null> {
   const { rows } = await client.query<LockedEvent>(
-    `SELECT id, organizer_id AS "organizerId", status, capacity, price_cents AS "priceCents"
+    `SELECT id, organizer_id AS "organizerId", status, capacity, price_cents AS "priceCents",
+            starts_at AS "startsAt"
      FROM events WHERE id = $1 FOR UPDATE`,
     [eventId],
   );
@@ -22,13 +24,20 @@ export async function lockEvent(client: Client, eventId: string): Promise<Locked
 }
 
 /**
+ * A única contagem de vagas ocupadas, como expressão SQL. Leituras que trazem o evento junto a usam
+ * no mesmo comando, para que lotação e ocupação venham do mesmo snapshot.
+ */
+export const occupiedSeatsSql = (eventId: string): string =>
+  `(SELECT count(*)::int FROM tickets WHERE event_id = ${eventId} AND status IN (${SEAT_OCCUPYING_STATUSES.map((s) => `'${s}'`).join(', ')}))`;
+
+/**
  * Para decidir uma escrita, chame depois de lockEvent e como comando separado: em READ COMMITTED
  * o snapshot é por comando, e juntar lock e contagem no mesmo SELECT contaria dados antigos.
  */
 export async function countOccupiedSeats(client: Client | Pool, eventId: string): Promise<number> {
   const { rows } = await client.query<{ occupied: number }>(
-    'SELECT count(*)::int AS occupied FROM tickets WHERE event_id = $1 AND status = ANY($2)',
-    [eventId, SEAT_OCCUPYING_STATUSES],
+    `SELECT ${occupiedSeatsSql('$1')} AS occupied`,
+    [eventId],
   );
   return rows[0]!.occupied;
 }
