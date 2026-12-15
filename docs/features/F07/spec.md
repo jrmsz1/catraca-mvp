@@ -1,0 +1,33 @@
+# F07 Partner API: spec
+
+**Objetivo.** Expor venda e consulta a sistemas externos no contrato fixo do enunciado.
+**Regras.** R02, R05, R06, R07, R09, R13. **Dependências.** F02 (`listOnSaleEvents`), F03 (`purchaseTicket`, `getTicketView`), F04 (cancelados); fundação (`partner_api_keys`, `hashToken`).
+
+## Responsabilidades e limites
+Adaptador HTTP fino: autentica, valida, chama F02 ou F03 e traduz. Não abre transação, não conta vagas, não lê `tickets` diretamente.
+
+## API (imutável)
+| Rota | Sucesso | Erros |
+|---|---|---|
+| `GET /api/partner/events` | 200, lista de `{id,name,startsAt,priceCents,availableSeats}` | 401 |
+| `POST /api/partner/events/{eventId}/purchases` | 202 `{ticketId,code,status}` | 401, 422, 404, 409 |
+| `GET /api/partner/tickets/{ticketId}` | 200 `{ticketId,code,eventId,status,checkedIn}` | 401, 404 `ticket_not_found` |
+
+Respostas não têm campos extras. Corpo de erro: `{"error":"<codigo>"}`, com os códigos de `PARTNER_ERRORS`.
+
+## Precedência e validações
+1. **401** em hook `onRequest`, antes da leitura do corpo: JSON quebrado sem chave responde 401.
+2. **422** para JSON malformado, `Content-Type` diferente, corpo vazio, campo faltando, campo que não seja string, e-mail mal formado ou cartão fora de `^\d{16}$`. O Fastify responderia 400 ou 415 por padrão; o tratador de erros do plugin converte para 422 `invalid_request`.
+3. **404** `event_not_available` para inexistente, rascunho ou cancelado.
+4. **409** `sold_out`.
+
+O passo 2 ocorre antes de qualquer consulta ao evento.
+
+## Estados, concorrência e idempotência
+Não tem estado próprio. A lotação é garantida por `purchaseTicket`. O contrato fixo não prevê chave de idempotência: duas requisições são duas compras.
+
+## Segurança
+A chave é comparada pelo hash SHA-256. Não é registrada em log. Compras têm `channel` `partner`, sem participante.
+
+## Testes
+Contrato das três rotas com comparação exata de campos; matriz de precedência; rajada HTTP de 30 compras.

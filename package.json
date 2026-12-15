@@ -1,0 +1,26 @@
+{
+  "name": "catraca-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w @catraca/web",
+    "test:unit": "node --test \"apps/*/tests/**/*.test.ts\"",
+    "test:foundation": "node --test \"tests/foundation/**/*.test.ts\"",
+    "test:integration": "node --test --test-concurrency=1 \"tests/integration/**/*.test.ts\"",
+    "test:concurrency": "node --test --test-concurrency=1 \"tests/concurrency/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "typescript": "^6.0.3"
+  }
+}

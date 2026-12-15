@@ -1,0 +1,9 @@
+{
+  "name": "@catraca/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "typecheck": "vue-tsc --noEmit" },
+  "dependencies": { "@catraca/contracts": "*", "vue": "^3.5.47" },
+  "devDependencies": { "@vitejs/plugin-vue": "^6.1.1", "vite": "8.4.3", "vue-tsc": "^3.4.1" }
+}

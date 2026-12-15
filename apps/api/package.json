@@ -1,0 +1,12 @@
+{
+  "name": "@catraca/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./*": "./src/*" },
+  "dependencies": {
+    "@catraca/contracts": "*",
+    "fastify": "^5.12.9",
+    "pg": "^8.23.1"
+  }
+}

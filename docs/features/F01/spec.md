@@ -1,0 +1,36 @@
+# F01 Identity & Access: spec
+
+**Objetivo.** Identificar participante e organizador e oferecer às demais features uma única forma de autorizar.
+**Regras.** R13. **Dependências.** Fundação (`identity/secrets.ts`, tabelas `users` e `sessions`).
+
+## Responsabilidades e limites
+Cadastro de participante, entrada, saída, sessão atual e guardas de perfil. Fora: posse de evento (F02), chave de parceiro (F07), telas (F08).
+
+## Domínio
+`users.role` é `participant` ou `organizer`. A sessão é um token aleatório de 32 bytes; o banco guarda só o SHA-256. Validade de 7 dias.
+
+## API
+| Rota | Entrada | Sucesso | Erros |
+|---|---|---|---|
+| `POST /api/auth/signup` | `name`, `email`, `password` (mín. 8) | 201 `{id,name,email,role}` e cookie | 422 `invalid_request`, 409 `email_taken` |
+| `POST /api/auth/login` | `email`, `password` | 200, mesmo corpo e cookie | 422, 401 `invalid_credentials` |
+| `POST /api/auth/logout` | — | 204, cookie expirado | — |
+| `GET /api/auth/me` | cookie | 200, mesmo corpo | 401 `unauthorized` |
+
+Cookie `catraca_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`. Sem `Secure`, porque o produto roda em HTTP local.
+Guardas para outras features: `requireParticipant` e `requireOrganizer`. Sem sessão, 401 `unauthorized`; perfil errado, 403 `forbidden`.
+
+## Estados
+Sessão: ativa → encerrada (linha removida) ou expirada (`expires_at`). Não há reativação.
+
+## Validações e erros
+E-mail normalizado com `trim` e minúsculas. Corpo com `role` é aceito, mas o campo é ignorado. Todo erro da API interna tem o formato `{"error":"codigo"}`.
+
+## Segurança
+Senha com scrypt e salt. Login de e-mail inexistente também executa scrypt, para não revelar contas pelo tempo. Rotas que mudam estado aceitam apenas JSON, o que, com `SameSite=Lax`, bloqueia formulário de outro site.
+
+## Concorrência e idempotência
+Cadastros simultâneos do mesmo e-mail: a constraint `UNIQUE` decide, e o perdedor recebe 409. Sair sem sessão também responde 204.
+
+## Testes
+Unitários de validação; integração das quatro rotas contra PostgreSQL; guarda exercitada com os dois perfis.
