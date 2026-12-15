@@ -15,7 +15,8 @@
     "test:unit": "node --test \"apps/*/tests/**/*.test.ts\"",
     "test:foundation": "node --test \"tests/foundation/**/*.test.ts\"",
     "test:integration": "node --test --test-concurrency=1 \"tests/integration/**/*.test.ts\"",
-    "test:concurrency": "node --test --test-concurrency=1 \"tests/concurrency/**/*.test.ts\""
+    "test:concurrency": "node --test --test-concurrency=1 \"tests/concurrency/**/*.test.ts\"",
+    "test:e2e": "node --test \"tests/e2e/**/*.test.ts\""
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

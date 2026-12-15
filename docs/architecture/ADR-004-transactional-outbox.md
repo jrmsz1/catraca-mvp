@@ -14,7 +14,7 @@
 |---|---|---|
 | `pending` | `processing` | Worker reivindica (`FOR UPDATE SKIP LOCKED`), grava `locked_by`, `locked_until` = agora + 15 s e `attempts + 1` |
 | `processing` | `processed` | Efeito gravado na mesma transação, com `WHERE locked_by = <eu>` |
-| `processing` | `pending` | Falha: `last_error` e `available_at` = agora + min(2^tentativas, 30) s |
+| `processing` | `pending` | Falha: `last_error` e `available_at` = agora + min(2^(tentativas − 1), 30) s |
 | `processing` | `processing` | Lease vencido: outro worker reivindica |
 
 **Garantia.** Entrega **pelo menos uma vez**. O efeito único vem da idempotência (ADR-006), não da entrega.
