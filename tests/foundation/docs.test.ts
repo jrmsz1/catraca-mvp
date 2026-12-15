@@ -115,9 +115,11 @@ test('estado não declara conclusão sem relatório aprovado', () => {
   for (const f of state.features) {
     assert.ok(['planned', 'in_progress', 'in_evaluation', 'implemented-awaiting-integration', 'blocked', 'done'].includes(f.status), f.status);
     if (f.latestEvaluation) assert.ok(existsSync(f.latestEvaluation), f.latestEvaluation);
-    if (f.status === 'done') {
+    if (f.status === 'done' || f.status === 'implemented-awaiting-integration') {
       assert.ok(f.latestEvaluation && f.evaluatedCommit && f.integrationCommit, f.id);
-      assert.deepEqual([f.evaluationResult, f.pendingDependencies, f.implementedCommit], ['PASS', [], f.evaluatedCommit], f.id);
+      assert.deepEqual([f.evaluationResult, f.implementedCommit], ['PASS', f.evaluatedCommit], f.id);
+      assert.equal(f.pendingDependencies.length === 0, f.status === 'done', `${f.id}: pendências e status se contradizem`);
+      for (const id of f.pendingDependencies) assert.ok(state.crossFeaturePending.includes(id), `${f.id}: ${id} já foi verificado`);
       const report = read(f.latestEvaluation);
       assert.match(report, /^- Veredito: PASS\s*$/m);
       assert.ok(report.includes(`- Commit avaliado: ${f.evaluatedCommit}`), `${f.id}: relatório de outro commit`);
@@ -127,11 +129,11 @@ test('estado não declara conclusão sem relatório aprovado', () => {
   }
 });
 
-test('todo critério cross-feature está verificado ou pendente, e só conta como verificado com a feature do contrato concluída', () => {
+test('todo critério cross-feature está verificado ou pendente, e só conta como verificado com a feature do contrato aprovada', () => {
   assert.deepEqual([...state.crossFeatureVerified, ...state.crossFeaturePending].sort(), crossCriteria.map((r) => r[0]).sort());
   for (const id of state.crossFeatureVerified) {
     const owner = crossCriteria.find((r) => r[0] === id)![4]!;
-    assert.equal(byId.get(owner)!.status, 'done', id);
+    assert.equal(byId.get(owner)!.evaluationResult, 'PASS', id);
   }
 });
 

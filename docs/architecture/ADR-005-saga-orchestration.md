@@ -1,6 +1,6 @@
 # ADR-005: Saga orquestrada por ingresso
 
-**Status.** Aceita no desenho. Comprovadas apenas as transições de ingresso recusadas pelo banco. O orquestrador será comprovado em F03 e F04.
+**Status.** Aceita. Orquestrador comprovado em F03. O encontro com o cancelamento real depende de F04.
 
 **Contexto.** O desfecho do pagamento chega segundos depois da compra e pode encontrar o evento cancelado.
 

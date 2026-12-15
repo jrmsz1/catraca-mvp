@@ -46,7 +46,7 @@ O gate usa o projeto Compose `catraca-gate` e a porta 18080: pode rodar com o pr
 
 ## Implementação
 
-- Leia PRD, spec, plano e contrato da feature antes de escrever código. Confira em `project-state.json` se as dependências estão `done`.
+- Leia PRD, spec, plano e contrato da feature antes de escrever código. Confira em `project-state.json` se as dependências têm `evaluationResult` `PASS` e estão integradas.
 - Uma regra, um dono: use a operação da feature dona (PRD, seção 7). Não copie contagem de vagas, status, receita ou compra.
 - Textos do enunciado vêm de `@catraca/contracts`.
 - TypeScript com sintaxe removível e imports com `.ts`. Nova dependência exige justificativa no PR.
@@ -70,7 +70,7 @@ O implementador entrega: commit com árvore limpa, gate verde na branch atualiza
 - Segue `docs/features/EVALUATION.md`, executa cada item e grava um relatório novo. Não corrige código.
 - Relatório commitado é imutável.
 - Uma feature passa a `done` em `project-state.json` somente com o relatório mais recente aprovando todos os itens.
-- Com item obrigatório ainda dependente de feature ausente, o status é `implemented-awaiting-integration`, nunca `done`.
+- Aprovada, mas com critério cross-feature ainda dependente de feature ausente: `implemented-awaiting-integration`, com os IDs em `pendingDependencies`. Passa a `done` quando a lista esvazia.
 
 ## Segurança
 

@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído em modo agente.
 
-> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis) e F02 (criação, edição, publicação e vitrine de eventos) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem venda, cancelamento, check-in, painel, API de parceiros nem telas (F03 a F08). Acompanhe em [`project-state.json`](project-state.json).
+> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos) e F03 (compra pelo participante, lotação e pagamento simulado) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem cancelamento, check-in, painel, API de parceiros nem telas (F04 a F08). Acompanhe em [`project-state.json`](project-state.json).
 
 ## Como rodar
 
@@ -44,6 +44,7 @@ Chave de parceiro (`$KEY`): `catraca-parceiro-local`
 | Spec, plano, contrato e relatórios | [`docs/features/`](docs/features/), uma pasta por feature |
 | Procedimento de avaliação | [`docs/features/EVALUATION.md`](docs/features/EVALUATION.md) |
 | Decisões de arquitetura | [`docs/architecture/`](docs/architecture/) |
+| Propostas de gates | [`docs/gates/`](docs/gates/) |
 | Estado do projeto | [`project-state.json`](project-state.json) |
 | Guia dos agentes | [`AGENTS.md`](AGENTS.md) |
 | PRs da wave paralela | Ainda não existem. A Wave 5 (F05 e F07) está planejada |
@@ -51,6 +52,6 @@ Chave de parceiro (`$KEY`): `catraca-parceiro-local`
 ## Decisões
 
 - **Stack.** Node.js LTS com TypeScript sem build, Fastify, PostgreSQL com SQL explícito e Vue 3. Poucas peças e locks visíveis. [ADR-001](docs/architecture/ADR-001-stack.md)
-- **R07 sob concorrência (desenho).** A compra trava a linha do evento e só então conta as vagas, na mesma transação. O protocolo já foi demonstrado no banco; o produto será provado em F03 e F07. [ADR-003](docs/architecture/ADR-003-postgresql-concurrency.md)
-- **Resposta assíncrona do gateway (desenho).** A compra grava a solicitação na Outbox, e um worker agenda e aplica o desfecho. A espera é uma linha no banco e sobrevive a reinício. [ADR-004](docs/architecture/ADR-004-transactional-outbox.md), [ADR-005](docs/architecture/ADR-005-saga-orchestration.md), [ADR-007](docs/architecture/ADR-007-payment-worker.md)
+- **R07 sob concorrência.** A compra trava a linha do evento e só então conta as vagas, na mesma transação. Provada por HTTP na rota do participante, com rajadas de 30 compras em 5 vagas e controle negativo sem o lock. A rota de parceiros será provada em F07. [ADR-003](docs/architecture/ADR-003-postgresql-concurrency.md)
+- **Resposta assíncrona do gateway.** A compra grava a solicitação na Outbox, e um worker agenda e aplica o desfecho. A espera é uma linha no banco e sobrevive a reinício: o gate mata o worker durante um pagamento lento e confere a conclusão. [ADR-004](docs/architecture/ADR-004-transactional-outbox.md), [ADR-005](docs/architecture/ADR-005-saga-orchestration.md), [ADR-007](docs/architecture/ADR-007-payment-worker.md)
 - **Avaliação isolada (processo).** Um agente de contexto vazio executa o contrato e grava relatório imutável. [ADR-009](docs/architecture/ADR-009-independent-evaluation.md)

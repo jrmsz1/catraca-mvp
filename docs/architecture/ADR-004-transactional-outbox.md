@@ -1,6 +1,6 @@
 # ADR-004: Transactional Outbox
 
-**Status.** Aceita no desenho. Comprovado apenas o esquema, com a recusa de compra sem solicitação. Entrega e recuperação serão comprovadas em F03-C07 a F03-C09.
+**Status.** Aceita e comprovada em F03-C07 a F03-C09.
 
 **Contexto.** A compra responde sem esperar o gateway (R06), mas precisa chegar a um desfecho (R08).
 

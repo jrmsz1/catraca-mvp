@@ -1,6 +1,6 @@
 # ADR-007: Worker de pagamentos e gateway simulado
 
-**Status.** Aceita no desenho. O processo e o health existem; o consumo será implementado e comprovado em F03.
+**Status.** Aceita e comprovada em F03-C04, F03-C05 e F03-C08.
 
 **Contexto.** O gateway responde em 2 a 5 s ou 30 a 40 s, conforme o cartão. O fluxo exige confirmação em até 5 s com final 0001.
 

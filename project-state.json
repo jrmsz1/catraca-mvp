@@ -12,7 +12,7 @@
     "F02"
   ],
   "blockedFeatures": [],
-  "nextWave": 3,
+  "nextWave": 4,
   "parallelWave": {
     "wave": 5,
     "features": [
@@ -23,12 +23,12 @@
     "pullRequests": []
   },
   "crossFeatureVerified": [
-    "XF-01"
-  ],
-  "crossFeaturePending": [
+    "XF-01",
     "XF-02",
     "XF-03",
-    "XF-04",
+    "XF-04"
+  ],
+  "crossFeaturePending": [
     "XF-05",
     "XF-06",
     "XF-07",
@@ -98,8 +98,8 @@
       "id": "F03",
       "name": "Ticket Inventory & Payment Saga",
       "wave": 3,
-      "status": "planned",
-      "branch": null,
+      "status": "implemented-awaiting-integration",
+      "branch": "feature/F03-ticket-inventory-payment-saga",
       "dependencies": [
         "F01",
         "F02"
@@ -107,12 +107,19 @@
       "spec": "docs/features/F03/spec.md",
       "plan": "docs/features/F03/plan.md",
       "contract": "docs/features/F03/contract.md",
-      "implementedCommit": null,
-      "evaluatedCommit": null,
-      "latestEvaluation": null,
-      "evaluationResult": null,
-      "pendingDependencies": [],
-      "integrationCommit": null,
+      "implementedCommit": "76df325e204b10a4f703dca0735f09ef34e72186",
+      "evaluatedCommit": "76df325e204b10a4f703dca0735f09ef34e72186",
+      "latestEvaluation": "docs/features/F03/evaluations/2026-12-15-01.md",
+      "evaluationResult": "PASS",
+      "pendingDependencies": [
+        "XF-07",
+        "XF-10",
+        "XF-14",
+        "XF-18",
+        "XF-19",
+        "XF-23"
+      ],
+      "integrationCommit": "a33c74aed26e9373167321c7b84184a71ca12592",
       "pullRequest": null
     },
     {

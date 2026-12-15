@@ -1,6 +1,6 @@
 # ADR-003: Lotação e concorrência no PostgreSQL
 
-**Status.** Aceita. O protocolo foi demonstrado no banco (`tests/concurrency/lock-protocol.test.ts`). R07 no produto só será comprovada por F03-C03 e F07-C09.
+**Status.** Aceita. O protocolo foi demonstrado no banco (`tests/concurrency/lock-protocol.test.ts`). R07 foi comprovada na rota do participante (F03-C03); a rota de parceiros depende de F07-C09.
 
 **Contexto.** R07 exige que as vagas ocupadas nunca passem da lotação, mesmo com 30 compras simultâneas.
 
