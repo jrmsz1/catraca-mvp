@@ -1,6 +1,4 @@
 import type { Pool } from '@catraca/api/infrastructure/database/pool.ts';
-import { withTransaction } from '@catraca/api/infrastructure/database/transaction.ts';
-import { lockEvent } from '@catraca/api/tickets/occupancy.ts';
 import type { Session } from './http.ts';
 
 const BASE = '/api/organizer/events';
@@ -19,25 +17,8 @@ export const editEvent = (organizer: Session, id: string, patch: object) => orga
 export const buy = (buyer: Session, eventId: string, last4 = '0001') =>
   buyer.call('POST', `/api/events/${eventId}/purchases`, { cardNumber: `400000000000${last4}` });
 
-/**
- * FIXTURE: reproduz a transação que F04 vai implementar (ADR-003 e ADR-005), para F03 provar que resiste a ela.
- * Não certifica o cancelamento do produto.
- */
-export const cancelFixture = (pool: Pool, eventId: string): Promise<void> =>
-  withTransaction(pool, async (client) => {
-    await lockEvent(client, eventId);
-    await client.query(`UPDATE events SET status = 'cancelled', cancelled_at = now() WHERE id = $1`, [eventId]);
-    await client.query(
-      `UPDATE tickets SET status = CASE status WHEN 'confirmed' THEN 'refunded' ELSE 'cancelled' END
-       WHERE event_id = $1 AND status IN ('pending', 'confirmed')`,
-      [eventId],
-    );
-    await client.query(
-      `UPDATE purchase_sagas SET state = 'cancelled', version = version + 1
-       WHERE state IN ('requested', 'processing') AND ticket_id IN (SELECT id FROM tickets WHERE event_id = $1)`,
-      [eventId],
-    );
-  });
+/** Cancela pela API real (F04). */
+export const cancelSales = (organizer: Session, id: string) => organizer.call('POST', `${BASE}/${id}/cancel`);
 
 /** Tudo que precisa valer sobre vendas em qualquer instante; devolve as violações encontradas. */
 export async function salesViolations(pool: Pool): Promise<unknown[]> {

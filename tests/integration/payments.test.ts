@@ -12,7 +12,7 @@ import { checkHealth } from '@catraca/worker/health.ts';
 import { startLoop } from '@catraca/worker/loop.ts';
 import { startPaymentWorker } from '@catraca/worker/payment-worker.ts';
 import { startApi, type Session } from '../support/http.ts';
-import { buy, cancelFixture, publishEvent, salesViolations } from '../support/sales.ts';
+import { buy, cancelSales, publishEvent, salesViolations } from '../support/sales.ts';
 
 let api: Awaited<ReturnType<typeof startApi>>;
 let a: Session;
@@ -155,11 +155,11 @@ test('duas entregas e vários desfechos simultâneos produzem uma cobrança e um
   }
 });
 
-test('evento cancelado durante o pagamento: resposta tardia não muda o ingresso (cancelamento por fixture)', async () => {
+test('evento cancelado durante o pagamento: resposta tardia não muda o ingresso', async () => {
   for (const [last4, saga] of [['0001', 'compensated'], ['0002', 'cancelled']] as const) {
     const { event, ticket } = await purchase(last4);
     await dispatchPayment(api.pool, instant, await claimOnly(ticket));
-    await cancelFixture(api.pool, event);
+    await cancelSales(a, event);
     assert.equal((await state(ticket)).completed, false);
     const charge = await chargeOf(ticket);
     await settlePayment(api.pool, charge);
@@ -172,7 +172,7 @@ test('evento cancelado durante o pagamento: resposta tardia não muda o ingresso
 
 test('evento cancelado antes do despacho: Saga conclui sem cobrar', async () => {
   const { event, ticket } = await purchase('0001');
-  await cancelFixture(api.pool, event);
+  await cancelSales(a, event);
   await dispatchPayment(api.pool, instant, await claimOnly(ticket));
   const current = await state(ticket);
   assert.deepEqual([current.ticket, current.saga, current.completed, current.charges, current.outbox], ['cancelled', 'cancelled', true, 0, 'processed']);
@@ -181,7 +181,7 @@ test('evento cancelado antes do despacho: Saga conclui sem cobrar', async () => 
 test('confirmado e depois estornado continua estornado se tudo for repetido', async () => {
   const { event, ticket } = await purchase('0001');
   await settled(ticket);
-  await cancelFixture(api.pool, event);
+  await cancelSales(a, event);
   const refunded = await state(ticket);
   assert.deepEqual([refunded.ticket, refunded.saga], ['refunded', 'approved']);
   await resend(ticket);
@@ -199,9 +199,9 @@ test('desfecho e cancelamento simultâneos sempre terminam coerentes (30 rodadas
     await dispatchPayment(api.pool, instant, await claimOnly(ticket));
     const charge = await chargeOf(ticket);
     // Rodadas alternadas em que o cancelamento sai antes, junto e depois, para que as duas ordens aconteçam.
-    const cancel = () => cancelFixture(api.pool, event);
+    const cancel = () => cancelSales(a, event);
     const settle = () => settlePayment(api.pool, charge);
-    const orders = [() => [cancel(), settle()], () => [settle(), cancel()], () => [settle(), setTimeout(8).then(cancel)]];
+    const orders = [() => [cancel(), setTimeout(8).then(settle)], () => [cancel(), setTimeout(2).then(settle)], () => [settle(), cancel()]];
     await Promise.all(orders[Math.floor(round / 2) % orders.length]!());
     const { ticket: status, saga, completed } = await state(ticket);
     assert.ok(completed);

@@ -1,7 +1,8 @@
 // O worker foi morto (SIGKILL) com a cobrança lenta em andamento e depois reiniciado.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { liveLogin, livePool, waitOutcome } from '../support/live.ts';
+import { setTimeout } from 'node:timers/promises';
+import { liveLogin, livePool, statusOf, waitOutcome } from '../support/live.ts';
 import { buy, salesViolations } from '../support/sales.ts';
 
 test('cobrança lenta sobrevive à morte do worker, sem segunda cobrança nem segundo ingresso', async () => {
@@ -22,6 +23,13 @@ test('cobrança lenta sobrevive à morte do worker, sem segunda cobrança nem se
   assert.deepEqual([after.state, after.version, after.charges, after.due_at], ['approved', 2, 1, before.due_at]);
   console.log(`cobrança lenta concluída ${seconds.toFixed(1)} s após a compra, com o worker morto no meio`);
   assert.equal((await buy(p, mine[0].eventId, '0001')).status, 409);
+
+  // O evento cancelado enquanto o worker estava morto: a aprovação tardia só gera compensação.
+  const cancelled = (await p.call('GET', '/api/me/tickets')).body.find((t: any) => t.eventName === 'Cancelado sem worker');
+  const saga = async () => (await pool.query('SELECT state, completed_at IS NOT NULL AS completed FROM purchase_sagas WHERE ticket_id = $1', [cancelled.ticketId])).rows[0];
+  for (let i = 0; i < 120 && !(await saga()).completed; i++) await setTimeout(100);
+  assert.deepEqual(await saga(), { state: 'compensated', completed: true });
+  assert.equal(await statusOf(p, cancelled.ticketId), 'cancelled');
   assert.deepEqual(await salesViolations(pool), []);
   await pool.end();
 });

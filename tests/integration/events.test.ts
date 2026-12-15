@@ -23,8 +23,6 @@ async function create(extra: object = {}, publish = false): Promise<string> {
 const sell = async (eventId: string, count: number) => {
   for (let i = 0; i < count; i++) await withTransaction(api.pool, (client) => insertTicket(client, eventId));
 };
-const cancelFixture = (id: string) =>
-  api.pool.query(`UPDATE events SET status = 'cancelled', cancelled_at = now() WHERE id = $1`, [id]);
 const onSale = async (id: string) =>
   (await api.anonymous().call('GET', '/api/events')).body.find((event: { id: string }) => event.id === id);
 
@@ -117,9 +115,9 @@ test('preço novo é persistido sem tocar ingressos existentes nem outros campos
   assert.deepEqual(rows, [{ price_cents: 10_000 }]);
 });
 
-test('evento cancelado some do público e não é editado nem republicado (estado de fixture; F04 fará o cancelamento)', async () => {
+test('evento cancelado some do público e não é editado nem republicado (XF-06)', async () => {
   const id = await create({}, true);
-  await cancelFixture(id);
+  assert.equal((await a.call('POST', `${BASE}/${id}/cancel`)).status, 200);
   assert.equal(await onSale(id), undefined);
   assert.equal((await api.anonymous().call('GET', `/api/events/${id}`)).status, 404);
   const attempts = [await a.call('PATCH', `${BASE}/${id}`, { name: 'x' }), await a.call('PATCH', `${BASE}/${id}`, {}), await a.call('POST', `${BASE}/${id}/publish`)];
