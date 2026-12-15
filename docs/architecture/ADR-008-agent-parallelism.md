@@ -10,7 +10,7 @@
 
 **Decisão.** Wave 5:
 1. Com F04 aprovada na main, criar os dois worktrees a partir do **mesmo commit**:
-   `git worktree add .worktrees/F05 -b feat/F05-checkin` e `git worktree add .worktrees/F07 -b feat/F07-partner-api`.
+   `git worktree add .worktrees/F05 -b feature/F05-checkin` e `git worktree add .worktrees/F07 -b feature/F07-partner-api`.
 2. Um agente implementador por worktree, iniciados juntos, sem contexto compartilhado. Cada um usa `COMPOSE_PROJECT_NAME`, `CATRACA_PORT` e, no gate, projeto próprios.
 3. Contratos congelados: nenhuma das branches altera `packages/contracts`, `apps/api/src/tickets` ou migrações. Necessidade de mudança interrompe a wave.
 4. Commits pequenos, feitos quando o trabalho acontece. Datas nunca são editadas.

@@ -55,7 +55,7 @@ O gate usa o projeto Compose `catraca-gate` e a porta 18080: pode rodar com o pr
 
 ## Branches, worktrees e commits
 
-- Uma branch por feature: `feat/F0X-nome`. Em wave paralela, um worktree por branch em `.worktrees/` (ADR-008).
+- Uma branch por feature: `feature/F0X-nome`. Em wave paralela, um worktree por branch em `.worktrees/` (ADR-008).
 - Commits pequenos em Conventional Commits com o ID: `feat(F05): decide resultado do check-in`.
 - Não reescreva histórico compartilhado nem altere datas.
 - Push, criação de repositório, PR e merge só com autorização explícita do operador.
@@ -70,6 +70,7 @@ O implementador entrega: commit com árvore limpa, gate verde na branch atualiza
 - Segue `docs/features/EVALUATION.md`, executa cada item e grava um relatório novo. Não corrige código.
 - Relatório commitado é imutável.
 - Uma feature passa a `done` em `project-state.json` somente com o relatório mais recente aprovando todos os itens.
+- Com item obrigatório ainda dependente de feature ausente, o status é `implemented-awaiting-integration`, nunca `done`.
 
 ## Segurança
 

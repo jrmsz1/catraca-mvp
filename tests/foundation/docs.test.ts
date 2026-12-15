@@ -112,7 +112,7 @@ test('estado não declara conclusão sem relatório aprovado', () => {
   assert.deepEqual(state.completedFeatures, ids('done'));
   assert.deepEqual(state.blockedFeatures, ids('blocked'));
   for (const f of state.features) {
-    assert.ok(['planned', 'in_progress', 'in_evaluation', 'blocked', 'done'].includes(f.status), f.status);
+    assert.ok(['planned', 'in_progress', 'in_evaluation', 'implemented-awaiting-integration', 'blocked', 'done'].includes(f.status), f.status);
     if (f.latestEvaluation) assert.ok(existsSync(f.latestEvaluation), f.latestEvaluation);
     if (f.status === 'done') {
       assert.ok(f.latestEvaluation && f.evaluatedCommit, f.id);
