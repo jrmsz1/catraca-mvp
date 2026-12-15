@@ -41,10 +41,14 @@ export async function getOwnedEvent(db: Client | Pool, organizerId: string, even
   return event;
 }
 
-/** Para operações do dono que alteram o evento ou seus ingressos: trava antes de conferir. */
+/**
+ * Para operações do dono que alteram o evento ou seus ingressos. A posse é imutável e conferida antes
+ * do lock: quem não é dono não espera nem bloqueia as vendas do evento. O estado vem do lock.
+ */
 export async function lockOwnedEvent(client: Client, organizerId: string, eventId: string): Promise<LockedEvent> {
-  const event = await lockEvent(client, eventId);
-  if (event?.organizerId !== organizerId) throw notFound();
+  const { rowCount } = await client.query('SELECT 1 FROM events WHERE id = $1 AND organizer_id = $2', [eventId, organizerId]);
+  const event = rowCount ? await lockEvent(client, eventId) : null;
+  if (!event) throw notFound();
   return event;
 }
 

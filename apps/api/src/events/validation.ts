@@ -24,7 +24,8 @@ function dateTime(value: unknown): Date {
   const date = new Date(match[0]);
   // O Date do JavaScript pode aceitar 31 de fevereiro e avançar para março.
   const daysInMonth = new Date(Date.UTC(Number(match[1]), Number(match[2]), 0)).getUTCDate();
-  if (Number.isNaN(date.getTime()) || Number(match[3]) > daysInMonth) throw invalidRequest();
+  // O offset pode levar 9999-12-31 ao ano 10000, que não cabe no formato devolvido.
+  if (Number.isNaN(date.getTime()) || Number(match[3]) > daysInMonth || date.getUTCFullYear() > 9999) throw invalidRequest();
   return date;
 }
 

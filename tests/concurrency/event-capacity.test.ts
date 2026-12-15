@@ -41,6 +41,16 @@ test('reduzir a lotação durante reservas nunca deixa ocupadas acima da lotaç�
   console.log('desfechos da edição observados:', outcomes);
 });
 
+test('organizador alheio recebe 404 sem esperar o lock do evento', async () => {
+  const [a, b] = [await api.login('a'), await api.login('b')];
+  const id = await publishedEvent(a, 2);
+  await withTransaction(api.pool, async (client) => {
+    await lockEvent(client, id);
+    const denied = await Promise.race([resize(b, id, 1), setTimeout(2_000, null)]);
+    assert.equal(denied?.status, 404);
+  });
+});
+
 test('edição espera a reserva em andamento e então a enxerga', async () => {
   const a = await api.login('a');
   const id = await publishedEvent(a, 2);
