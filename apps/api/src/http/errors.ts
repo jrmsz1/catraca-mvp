@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 
 /** Erro de negócio ou de acesso. O corpo da resposta é sempre {"error": code}. */
 export class HttpError extends Error {
@@ -29,4 +29,10 @@ export function installErrorHandling(app: FastifyInstance): void {
     return reply.code(500).send({ error: 'internal_error' });
   });
   app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: 'not_found' }));
+}
+
+/** Erros do roteador não passam por hooks nem por setErrorHandler: URL que não decodifica ou parâmetro longo demais. */
+export function sendRouterError(error: { code?: string }, reply: FastifyReply): void {
+  if (error.code === 'FST_ERR_MAX_PARAM_LENGTH') reply.code(404).send({ error: 'not_found' });
+  else reply.code(422).send({ error: 'invalid_request' });
 }

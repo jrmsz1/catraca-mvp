@@ -1,11 +1,14 @@
-import Fastify, { type FastifyInstance } from 'fastify';
-import { installErrorHandling } from './http/errors.ts';
+import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import { installErrorHandling, sendRouterError } from './http/errors.ts';
 import { createGuards } from './identity/guards.ts';
 import { identityRoutes } from './identity/routes.ts';
 import type { Pool } from './infrastructure/database/pool.ts';
 
 export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolean }): FastifyInstance {
-  const app = Fastify({ logger });
+  const app = Fastify({
+    logger,
+    frameworkErrors: (error, _request, reply) => sendRouterError(error, reply as unknown as FastifyReply),
+  });
   installErrorHandling(app);
   app.decorateRequest('user', null);
   // Recarregar a página precisa mostrar o estado atual, e respostas privadas não podem ficar em cache.

@@ -145,3 +145,15 @@ test('corpo que não é JSON é recusado, como o de formulário vindo de outra o
     assert.deepEqual([response.status, response.body], [422, invalid], type);
   }
 });
+
+test('erros gerados pelo próprio framework também seguem o formato {"error"}', async () => {
+  const session = api.anonymous();
+  for (const path of ['/api/auth/%FF', '/api/%', '/%E0%A4%A']) {
+    const response = await session.call('GET', path);
+    assert.deepEqual([response.status, response.body], [422, invalid], path);
+  }
+  const missing = await session.call('GET', '/api/inexistente');
+  assert.deepEqual([missing.status, missing.body], [404, { error: 'not_found' }]);
+  const huge = await session.call('POST', '/api/auth/login', { email: 'x'.repeat(1_100_000), password: 'x' });
+  assert.deepEqual([huge.status, huge.body], [422, invalid]);
+});
