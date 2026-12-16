@@ -6,6 +6,7 @@ import { installErrorHandling, sendProtocolError, sendRouterError } from './http
 import { createGuards } from './identity/guards.ts';
 import { identityRoutes } from './identity/routes.ts';
 import type { Pool } from './infrastructure/database/pool.ts';
+import { partnerRoutes } from './partner/routes.ts';
 import { ticketRoutes } from './tickets/routes.ts';
 
 export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolean }): FastifyInstance {
@@ -39,6 +40,7 @@ export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolea
   identityRoutes(app, { pool, guards });
   organizerEventRoutes(app, { pool, guards });
   publicEventRoutes(app, { pool });
+  partnerRoutes(app, { pool });
   ticketRoutes(app, { pool, guards });
   cancellationRoutes(app, { pool, guards });
   return app;
