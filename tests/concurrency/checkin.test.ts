@@ -28,7 +28,11 @@ after(async () => {
 });
 
 const instant: Gateway = (last4) => ({ ...fakeGateway(last4), latencyMs: 0 });
-const enter = async (event: string, code: string): Promise<string> => (await checkInTicket(api.pool, organizerId, event, code)).code;
+async function enter(event: string, code: string): Promise<string> {
+  const { status, body } = await a.call('POST', `/api/organizer/events/${event}/checkins`, { code });
+  assert.equal(status, 200, JSON.stringify(body));
+  return body.outcome;
+}
 const row = async (code: string) => (await api.pool.query(
   'SELECT status, checked_in_at IS NOT NULL AS used FROM tickets WHERE code = $1', [code])).rows[0];
 
