@@ -140,3 +140,7 @@ O primeiro horário de cada linha precisa ser anterior ao segundo da outra. Se u
 - Código de check-in com caractere nulo responde 422, e não `Ingresso inválido para este evento`. Vem do tratamento de erros comum; ninguém entra e nada é gravado.
 - `/api/partner/` não limita o tamanho do envio: o nginx lê o corpo acima de 1 MB e o descarta, porque a falta de chave precisa responder 401 antes de 422. Produção exigiria limite de requisições.
 - `GET /api`, sem barra, responde 301 em HTML. Anterior a esta wave.
+
+**Certificação.** Clone novo do GitHub em `e5016dd`: subida, seed repetida, 109 verificações por HTTP e SQL entre F03, F04, F05 e F07, `gate.sh` com saída 0, descida e nova subida com dados preservados. Resultado: PASS.
+
+**Próximo.** Wave 6 (F06 Dashboard) e Wave 7 (F08 Web Experience), cada uma com autorização própria.
