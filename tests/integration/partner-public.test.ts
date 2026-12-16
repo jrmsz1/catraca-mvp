@@ -100,6 +100,17 @@ for (const [name, base] of [['endereço público', WEB], ['API direta', requireE
       assert.deepEqual(await call(base, 'POST', ticket(id), ORDER), notFound);
     }
   });
+
+  test(`${name}: a raiz da API de parceiros, com ou sem barra, é 404 not_found, sem redirecionamento`, async () => {
+    for (const path of ['/api/partner', '/api/partner?x=1', '/api/partner/', '/api/partner/?x=1', '/api/partners']) {
+      for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
+        for (const headers of [{}, KEY] as Array<Record<string, string>>) {
+          const response = await fetch(base + path, { method, headers, redirect: 'manual' });
+          assert.deepEqual([response.status, await response.text()], [404, '{"error":"not_found"}'], `${method} ${path}`);
+        }
+      }
+    }
+  });
 }
 
 test('as recusas acima não ocuparam vaga', async () => {
