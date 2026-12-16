@@ -12,15 +12,19 @@
     "F02"
   ],
   "blockedFeatures": [],
-  "nextWave": 5,
+  "nextWave": 6,
   "parallelWave": {
     "wave": 5,
     "features": [
       "F05",
       "F07"
     ],
-    "status": "planned",
-    "pullRequests": []
+    "status": "integrated",
+    "pullRequests": [
+      "https://github.com/jrmsz1/catraca-mvp/pull/1",
+      "https://github.com/jrmsz1/catraca-mvp/pull/2"
+    ],
+    "baseCommit": "ad6c29774098535b7c52d72a16a163037f1da987"
   },
   "crossFeatureVerified": [
     "XF-01",
@@ -29,29 +33,29 @@
     "XF-04",
     "XF-05",
     "XF-06",
-    "XF-07"
-  ],
-  "crossFeaturePending": [
+    "XF-07",
     "XF-08",
     "XF-09",
     "XF-10",
     "XF-11",
+    "XF-17",
+    "XF-18",
+    "XF-19",
+    "XF-20",
+    "XF-27"
+  ],
+  "crossFeaturePending": [
     "XF-12",
     "XF-13",
     "XF-14",
     "XF-15",
     "XF-16",
-    "XF-17",
-    "XF-18",
-    "XF-19",
-    "XF-20",
     "XF-21",
     "XF-22",
     "XF-23",
     "XF-24",
     "XF-25",
     "XF-26",
-    "XF-27",
     "XF-28",
     "XF-29"
   ],
@@ -112,10 +116,7 @@
       "latestEvaluation": "docs/features/F03/evaluations/2026-12-15-01.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
-        "XF-10",
         "XF-14",
-        "XF-18",
-        "XF-19",
         "XF-23"
       ],
       "integrationCommit": "a33c74aed26e9373167321c7b84184a71ca12592",
@@ -140,9 +141,7 @@
       "latestEvaluation": "docs/features/F04/evaluations/2026-12-15-01.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
-        "XF-11",
         "XF-15",
-        "XF-20",
         "XF-24"
       ],
       "integrationCommit": "248643c89cf2997055004dd01a53dc3d224d8d8a",
@@ -152,8 +151,8 @@
       "id": "F05",
       "name": "Check-in",
       "wave": 5,
-      "status": "planned",
-      "branch": null,
+      "status": "implemented-awaiting-integration",
+      "branch": "feature/F05-checkin",
       "dependencies": [
         "F01",
         "F02",
@@ -163,13 +162,16 @@
       "spec": "docs/features/F05/spec.md",
       "plan": "docs/features/F05/plan.md",
       "contract": "docs/features/F05/contract.md",
-      "implementedCommit": null,
-      "evaluatedCommit": null,
-      "latestEvaluation": null,
-      "evaluationResult": null,
-      "pendingDependencies": [],
-      "integrationCommit": null,
-      "pullRequest": null
+      "implementedCommit": "843d04d2a271a96958defe9ca20bd6da5916cf6d",
+      "evaluatedCommit": "843d04d2a271a96958defe9ca20bd6da5916cf6d",
+      "latestEvaluation": "docs/features/F05/evaluations/2026-12-16-01.md",
+      "evaluationResult": "PASS",
+      "pendingDependencies": [
+        "XF-16",
+        "XF-25"
+      ],
+      "integrationCommit": "04c5f88b4b42c8dc316f78581e50558fb98ae4c6",
+      "pullRequest": "https://github.com/jrmsz1/catraca-mvp/pull/1"
     },
     {
       "id": "F06",
@@ -199,8 +201,8 @@
       "id": "F07",
       "name": "Partner API",
       "wave": 5,
-      "status": "planned",
-      "branch": null,
+      "status": "implemented-awaiting-integration",
+      "branch": "feature/F07-partner-api",
       "dependencies": [
         "F02",
         "F03",
@@ -209,13 +211,16 @@
       "spec": "docs/features/F07/spec.md",
       "plan": "docs/features/F07/plan.md",
       "contract": "docs/features/F07/contract.md",
-      "implementedCommit": null,
-      "evaluatedCommit": null,
-      "latestEvaluation": null,
-      "evaluationResult": null,
-      "pendingDependencies": [],
-      "integrationCommit": null,
-      "pullRequest": null
+      "implementedCommit": "50192c6b80b34a9c647a00936105e46767466b66",
+      "evaluatedCommit": "50192c6b80b34a9c647a00936105e46767466b66",
+      "latestEvaluation": "docs/features/F07/evaluations/2026-12-16-02.md",
+      "evaluationResult": "PASS",
+      "pendingDependencies": [
+        "XF-28",
+        "XF-29"
+      ],
+      "integrationCommit": "ff5283fa4de7dd0188c3e003a848d2a8eaf2fc76",
+      "pullRequest": "https://github.com/jrmsz1/catraca-mvp/pull/2"
     },
     {
       "id": "F08",

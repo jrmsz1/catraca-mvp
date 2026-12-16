@@ -1,6 +1,6 @@
 # GATE05: Wave paralela F05 (Check-in) + F07 (Partner API)
 
-**Situação.** Preparação local concluída. A execução depende de autorização do operador para publicar no GitHub.
+**Situação.** Wave executada e integrada na main por PR, com autorização do operador. As seções 1 a 9 são o plano; a seção 10 registra o que aconteceu.
 **Entrada.** O commit de fechamento da preparação na main, com árvore limpa.
 **Autoridade.** `docs/brief.md`, contratos de [F05](../features/F05/contract.md) e [F07](../features/F07/contract.md), e [ADR-008](../architecture/ADR-008-agent-parallelism.md).
 
@@ -112,3 +112,31 @@ O primeiro horário de cada linha precisa ser anterior ao segundo da outra. Se u
 - **PASS**: os dois relatórios mais recentes aprovam tudo, os PRs estão mergeados com sobreposição real e a main passa em clone limpo.
 - **BLOCK**: falta de autorização ou de acesso ao GitHub, contrato congelado que precise mudar, ou ausência de sobreposição.
 - **FAIL**: sobreposição fabricada, PR fictício, compra implementada fora de F03 ou API de parceiros fora do contrato fixo.
+
+## 10. Execução
+
+**2026-12-16, horários em -03:00.** Commit de partida das duas branches: `ad6c297`. Implementadores e avaliadores: subagentes do Claude Code (Claude Opus 5.5), cada um com contexto próprio.
+
+| | F05, [PR #1](https://github.com/jrmsz1/catraca-mvp/pull/1) | F07, [PR #2](https://github.com/jrmsz1/catraca-mvp/pull/2) |
+|---|---|---|
+| Implementador ativo na etapa paralela | 19:49:27 a 19:56:17 | 19:49:28 a 20:01:43 |
+| Primeiro commit | `f54d0af`, 19:50:21 | `c403282`, 19:52:59 |
+| Último commit de código antes do primeiro merge | `843d04d`, 19:52:56 | `58557cd`, 19:57:54 |
+| Último commit do PR | `656beae`, 20:06:01 (relatório) | `09dc236`, 20:39:12 (relatório) |
+| Avaliações | [01](../features/F05/evaluations/2026-12-16-01.md): PASS | [01](../features/F07/evaluations/2026-12-16-01.md): PASS com achado; [02](../features/F07/evaluations/2026-12-16-02.md): PASS |
+| Merge | `04c5f88` | `ff5283f` |
+
+**Sobreposição.** O primeiro commit de cada PR é anterior ao último do outro, pela lista do GitHub. No caso de F05, quem fecha essa condição é o commit do relatório de avaliação, previsto na seção 7 antes de a wave começar: o último commit de código de F05 saiu 3 segundos antes do primeiro de F07. Os dois implementadores trabalharam ao mesmo tempo em todo o período ativo de F05. Nenhuma data foi editada e nenhum commit foi criado para fabricar a sobreposição.
+
+**Conflitos.** Nenhum. O Git juntou `app.ts` sozinho.
+
+**Correção antes do merge.** A avaliação 01 de F07 aprovou os itens e achou um redirecionamento 301 em `/api/partner` sem barra final, contra a spec. Foi corrigido em `50192c6`, com teste, e reavaliado por outro avaliador.
+
+**Diferença em relação ao plano de F07.** Id longo ou que não decodifica é tratado por `rewriteUrl`, só em `/api/partner/`, em vez de `maxParamLength` e `frameworkErrors`. As respostas são as da spec, e as demais rotas não mudam.
+
+**Identidade.** Mantida a dos commits anteriores: o endereço `noreply` da conta não pôde ser confirmado com as permissões concedidas ao `gh`.
+
+**Limitações conhecidas.**
+- Código de check-in com caractere nulo responde 422, e não `Ingresso inválido para este evento`. Vem do tratamento de erros comum; ninguém entra e nada é gravado.
+- `/api/partner/` não limita o tamanho do envio: o nginx lê o corpo acima de 1 MB e o descarta, porque a falta de chave precisa responder 401 antes de 422. Produção exigiria limite de requisições.
+- `GET /api`, sem barra, responde 301 em HTML. Anterior a esta wave.

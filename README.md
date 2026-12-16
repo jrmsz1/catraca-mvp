@@ -2,7 +2,9 @@
 
 MVP de venda de ingressos para eventos pequenos, construído em modo agente.
 
-> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos), F03 (compra pelo participante, lotação e pagamento simulado) e F04 (cancelamento com estorno) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem check-in, painel, API de parceiros nem telas (F05 a F08). Acompanhe em [`project-state.json`](project-state.json).
+> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos), F03 (compra pelo participante, lotação e pagamento simulado), F04 (cancelamento com estorno), F05 (check-in) e F07 (API de parceiros) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem painel (F06) nem telas (F08). Acompanhe em [`project-state.json`](project-state.json).
+
+Repositório: https://github.com/jrmsz1/catraca-mvp
 
 ## Como rodar
 
@@ -21,7 +23,7 @@ A subida termina quando todos os serviços estão saudáveis. Derrubar mantém o
 | | Endereço |
 |---|---|
 | Produto (`$WEB`) | `http://localhost:8080` |
-| API de parceiros (`$API`) | `http://localhost:8080`, rotas em `/api/partner` (feature F07, ainda não implementada) |
+| API de parceiros (`$API`) | `http://localhost:8080`, rotas em `/api/partner`, com o cabeçalho `X-Api-Key` |
 
 ## Credenciais
 
@@ -47,11 +49,11 @@ Chave de parceiro (`$KEY`): `catraca-parceiro-local`
 | Propostas de gates | [`docs/gates/`](docs/gates/) |
 | Estado do projeto | [`project-state.json`](project-state.json) |
 | Guia dos agentes | [`AGENTS.md`](AGENTS.md) |
-| PRs da wave paralela | Ainda não existem. A Wave 5 (F05 e F07) está planejada |
+| PRs da wave paralela (Wave 5) | [#1, F05 Check-in](https://github.com/jrmsz1/catraca-mvp/pull/1) e [#2, F07 Partner API](https://github.com/jrmsz1/catraca-mvp/pull/2), integrados. Cronologia em [GATE05](docs/gates/GATE05.md#10-execução) |
 
 ## Decisões
 
 - **Stack.** Node.js LTS com TypeScript sem build, Fastify, PostgreSQL com SQL explícito e Vue 3. Poucas peças e locks visíveis. [ADR-001](docs/architecture/ADR-001-stack.md)
-- **R07 sob concorrência.** A compra trava a linha do evento e só então conta as vagas, na mesma transação. Provada por HTTP na rota do participante, com rajadas de 30 compras em 5 vagas e controle negativo sem o lock. A rota de parceiros será provada em F07. [ADR-003](docs/architecture/ADR-003-postgresql-concurrency.md)
+- **R07 sob concorrência.** A compra trava a linha do evento e só então conta as vagas, na mesma transação. Provada por HTTP nas rotas do participante e do parceiro, com rajadas de 30 compras em 5 vagas e controle negativo sem o lock. [ADR-003](docs/architecture/ADR-003-postgresql-concurrency.md)
 - **Resposta assíncrona do gateway.** A compra grava a solicitação na Outbox, e um worker agenda e aplica o desfecho. A espera é uma linha no banco e sobrevive a reinício: o gate mata o worker durante um pagamento lento e confere a conclusão. [ADR-004](docs/architecture/ADR-004-transactional-outbox.md), [ADR-005](docs/architecture/ADR-005-saga-orchestration.md), [ADR-007](docs/architecture/ADR-007-payment-worker.md)
 - **Avaliação isolada (processo).** Um agente de contexto vazio executa o contrato e grava relatório imutável. [ADR-009](docs/architecture/ADR-009-independent-evaluation.md)

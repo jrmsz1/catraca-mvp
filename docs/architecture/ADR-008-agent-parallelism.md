@@ -1,6 +1,6 @@
 # ADR-008: Paralelismo entre agentes
 
-**Status.** Aceita no desenho. **Nenhuma wave paralela foi executada.** A prova serão os commits dos PRs no GitHub.
+**Status.** Aceita e executada na Wave 5. A prova são os commits dos PRs [#1](https://github.com/jrmsz1/catraca-mvp/pull/1) e [#2](https://github.com/jrmsz1/catraca-mvp/pull/2) ([GATE05, seção 10](../gates/GATE05.md#10-execução)).
 
 **Contexto.** O enunciado exige uma wave com duas ou mais features implementadas ao mesmo tempo e integradas por PR.
 
