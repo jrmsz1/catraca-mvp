@@ -7,11 +7,13 @@ import { createGuards } from './identity/guards.ts';
 import { identityRoutes } from './identity/routes.ts';
 import type { Pool } from './infrastructure/database/pool.ts';
 import { partnerRoutes } from './partner/routes.ts';
+import { routablePartnerUrl } from './partner/url.ts';
 import { ticketRoutes } from './tickets/routes.ts';
 
 export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolean }): FastifyInstance {
   const app = Fastify({
     logger,
+    rewriteUrl: (request) => routablePartnerUrl(request.url ?? '/'),
     frameworkErrors: (error, _request, reply) => sendRouterError(error, reply as unknown as FastifyReply),
     clientErrorHandler: sendProtocolError,
     // Requisição sem Host segue para as rotas, em vez do 400 sem corpo do Node.
