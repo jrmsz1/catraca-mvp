@@ -1,48 +1,46 @@
-# GATE07: Web Experience (F08) e certificação final (proposta)
+# GATE07: Web Experience (F08) e certificação final
 
-**Situação.** Proposta. Só começa com autorização do operador.
-**Entrada.** `PASS_GATE06`, com a main certificada em `project-state.json`.
-**Escopo.** F08, em `feature/F08-web-experience` e worktree próprio, com `.env` próprio. Última feature do MVP.
-**Autoridade.** `docs/brief.md` (R02, R04, R06, R07, R09, R10, R12, R13 e o Fluxo do avaliador), depois a [spec](../features/F08/spec.md), o [plano](../features/F08/plan.md) e o [contrato](../features/F08/contract.md) de F08.
+**Situação.** Executado em 2026-12-17.
+**Entrada.** `PASS_GATE06`, com a main em `19980d4` publicada no GitHub e o fechamento do [GATE06](GATE06.md) só local.
 
-## Ponto de partida
+## Reparo de F01
 
-Todas as regras existem na API e estão aprovadas. F08 só apresenta: se uma tela precisar de regra ou rota nova, parar e relatar. `apps/web` tem hoje apenas a página inicial vazia.
+Senha com caractere nulo ou Unicode inválido era aceita como equivalente a outra. O scrypt usa a senha como chave HMAC, que completa chaves curtas com zeros, e um surrogate isolado vira U+FFFD ao ser convertido em bytes. Cadastro e login passaram a recusar essas senhas.
 
-## Decisões do operador antes de começar
-
-| Decisão | Recomendação |
-|---|---|
-| Publicar no GitHub a main local dos gates 06 e 07 | Autorizar um push sem force no início, e outro no fechamento |
-| Senha com caractere nulo no login (F01) | Corrigir no início, em commit próprio, com reavaliação de F01 |
-| `GET /api` em HTML e conexões reaproveitadas no nginx | Corrigir junto com a etapa 1, que já altera o `nginx.conf` para as rotas da página |
-| Navegador real nos testes | Autorizar a dependência de desenvolvimento, só na imagem de testes |
-
-## Etapas
-
-| Etapa | Entrega | Prova para avançar |
+| Rodada | Commit | Resultado |
 |---|---|---|
-| 1 | Roteador, cliente HTTP, sessão; nginx devolve a página em endereço aberto diretamente | 401 leva a `/entrar`; 403 e 404 mostram "Página não encontrada", sem dado |
-| 2 | Conversão de reais e de data, sem ponto flutuante e em `America/Sao_Paulo` | `150,00` vira 15000; ida e volta de data |
-| 3 | Cadastro, entrada, saída, vitrine, compra e "Meus ingressos" | F08-C01, C02, C05, C07 |
-| 4 | Área de organizador: lista, criação e página de gestão com URL estável, edição, publicação, cancelamento, check-in e painel | F08-C03, C04, C06, C08 a C11 |
-| 5 | Fluxo do avaliador com navegador real em `tests/evaluator-flow`, dentro do gate | Passos 1 a 16 automáticos, com as esperas do enunciado |
-| 6 | Avaliação independente, com screenshot por item | F08-C01 a C13 |
-| 7 | Merge, README final, estado final | Todas as features `done`; nenhum critério pendente |
-| 8 | Os 18 passos em clone limpo, na ordem e nos tempos do enunciado | XF-29 |
+| [05](../features/F01/evaluations/2026-12-16-05.md) | `4d766b1` | FAIL: faltava o surrogate isolado |
+| [06](../features/F01/evaluations/2026-12-16-06.md) | `93a0762` | PASS |
 
-## Cuidados
+Integrado em `4092a17` e publicado em `4cc6fa1`, sem force.
 
-- Textos e rótulos vêm de `@catraca/contracts`: `Ingressos esgotados` e as cinco mensagens de check-in, exatos.
-- A página de gestão não mostra nada do evento, nem o nome, antes da resposta autorizada. O endereço de A aberto por B, participante ou visitante não exibe dado algum.
-- Página aberta antes de vendas continua utilizável (passo 12): cada ação usa a resposta da API e recarrega evento e painel.
-- Evento cancelado não tem formulário de edição. O campo de check-in pode ficar, com a resposta da API.
-- O número do cartão não vai para log, armazenamento do navegador nem endereço.
-- Sem `localStorage` para sessão. Sem tempo real: recarregar basta.
-- Nenhuma regra refeita na tela: validação local é conveniência.
+## F08
 
-## Decisão
+| Decisão | Motivo |
+|---|---|
+| A tela só apresenta: status, vagas, receita e resultado do check-in vêm prontos da API | Nenhuma regra em dois lugares |
+| Rótulos e mensagens vêm de `@catraca/contracts` | Textos exatos do enunciado |
+| Página de gestão só mostra algo do evento depois da resposta autorizada | R04 e R13 |
+| Chromium em container, pelo Playwright, só nos testes | Nada a instalar na máquina e nada a mais na imagem do produto |
+| Testes de navegador dentro de `gate.sh`; Fluxo do avaliador em `scripts/evaluator-flow.sh` | O fluxo é repetível em qualquer clone |
+| `GET /api` responde 404 em JSON | Pendência registrada no GATE05 |
 
-- **PASS**: F08 aprovada por avaliador de contexto vazio, XF-21 a XF-26 e XF-29 verificados, todas as features `done`, os 18 passos cumpridos em clone limpo e o README com todas as seções do Entregável.
-- **BLOCK**: avaliação independente impossível, item não executado ou passo do fluxo não reproduzível.
-- **FAIL**: dado de evento alheio exibido, regra alterada para a tela passar, relatório editado ou conclusão declarada sem prova.
+Avaliação independente: [rodada 01, PASS](../features/F08/evaluations/2026-12-17-01.md) no commit `2565fd6`, nos 13 itens. Integrada em `fec56c8`; a única diferença entre os dois é o próprio relatório.
+
+## Critérios
+
+XF-21 a XF-26 verificados na avaliação de F08. XF-29 verificado depois do merge, em clone limpo de `fec56c8`: passos 1 a 17 pelo `evaluator-flow.sh`, que parou no passo 18 só porque este estado ainda não estava registrado. Nenhum critério pendente; F03 a F08 passam a `done`.
+
+## Ocorrências de ambiente
+
+- **Suspensão da máquina e queda da VM do WSL** interromperam duas execuções do gate, sem teste reprovado.
+- **Gate reprovado por 0,086 s** no limite de 5 s da confirmação. O relógio do WSL estava cerca de 3% lento e saltava perto de 1 s a cada 31 s. Com o `systemd-timesyncd` do Ubuntu parado, o relógio voltou a coincidir com o do Windows, e o mesmo commit passou. Código, testes e limites não mudaram. A causa provável é a disputa entre dois sincronizadores, sem prova definitiva.
+- **Falta de memória no Windows** interrompeu o primeiro fluxo na main durante os testes de navegador, sem teste reprovado. Foi refeito inteiro, em clone novo.
+
+## Limitações conhecidas
+
+- O gateway sorteia até 4 s, e a maior confirmação medida foi de 4,34 s. Em máquina muito carregada ou com relógio instável, a folga até 5 s pode não bastar.
+- Senha com mais de 64 bytes tem uma equivalente: o próprio SHA-256 bruto, quando ele é texto válido. É propriedade do HMAC; explorar exige já conhecer a senha ou esse hash. A rodada 06 de F01 reproduziu e não reprovou.
+- Conta criada antes do reparo com nulo ou Unicode inválido na senha não entra mais. Nome e e-mail ainda aceitam surrogate isolado.
+- Com a API parada, a vitrine fica cerca de 60 s em `Carregando…`, e `/organizador` leva a `/entrar`. Com a API de volta, a sessão continua.
+- Sob dezenas de milhares de requisições por minuto, o nginx pode responder 503. Registrado no GATE06, sem ajuste.

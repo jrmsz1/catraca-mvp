@@ -1,6 +1,6 @@
 {
   "project": "catraca-mvp",
-  "globalStatus": "in_development",
+  "globalStatus": "features_complete",
   "lastApprovedGate": "GATE06",
   "head": {
     "note": "Commit de fechamento do último gate aprovado. O commit que grava este campo é necessariamente posterior.",
@@ -9,10 +9,16 @@
   },
   "completedFeatures": [
     "F01",
-    "F02"
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08"
   ],
   "blockedFeatures": [],
-  "nextWave": 7,
+  "nextWave": null,
   "parallelWave": {
     "wave": 5,
     "features": [
@@ -47,18 +53,17 @@
     "XF-18",
     "XF-19",
     "XF-20",
-    "XF-27",
-    "XF-28"
-  ],
-  "crossFeaturePending": [
     "XF-21",
     "XF-22",
     "XF-23",
     "XF-24",
     "XF-25",
     "XF-26",
+    "XF-27",
+    "XF-28",
     "XF-29"
   ],
+  "crossFeaturePending": [],
   "features": [
     {
       "id": "F01",
@@ -102,7 +107,7 @@
       "id": "F03",
       "name": "Ticket Inventory & Payment Saga",
       "wave": 3,
-      "status": "implemented-awaiting-integration",
+      "status": "done",
       "branch": "feature/F03-ticket-inventory-payment-saga",
       "dependencies": [
         "F01",
@@ -115,9 +120,7 @@
       "evaluatedCommit": "76df325e204b10a4f703dca0735f09ef34e72186",
       "latestEvaluation": "docs/features/F03/evaluations/2026-12-15-01.md",
       "evaluationResult": "PASS",
-      "pendingDependencies": [
-        "XF-23"
-      ],
+      "pendingDependencies": [],
       "integrationCommit": "a33c74aed26e9373167321c7b84184a71ca12592",
       "pullRequest": null
     },
@@ -125,7 +128,7 @@
       "id": "F04",
       "name": "Cancellation & Refund",
       "wave": 4,
-      "status": "implemented-awaiting-integration",
+      "status": "done",
       "branch": "feature/F04-cancellation-refund",
       "dependencies": [
         "F01",
@@ -139,9 +142,7 @@
       "evaluatedCommit": "8bac5478ee069205d71262e8f5064c95cf1c0762",
       "latestEvaluation": "docs/features/F04/evaluations/2026-12-15-01.md",
       "evaluationResult": "PASS",
-      "pendingDependencies": [
-        "XF-24"
-      ],
+      "pendingDependencies": [],
       "integrationCommit": "248643c89cf2997055004dd01a53dc3d224d8d8a",
       "pullRequest": null
     },
@@ -149,7 +150,7 @@
       "id": "F05",
       "name": "Check-in",
       "wave": 5,
-      "status": "implemented-awaiting-integration",
+      "status": "done",
       "branch": "feature/F05-checkin",
       "dependencies": [
         "F01",
@@ -164,9 +165,7 @@
       "evaluatedCommit": "6f18bd0da60e1a5c5ebd461c25bb3f5971177dcd",
       "latestEvaluation": "docs/features/F05/evaluations/2026-12-16-02.md",
       "evaluationResult": "PASS",
-      "pendingDependencies": [
-        "XF-25"
-      ],
+      "pendingDependencies": [],
       "integrationCommit": "14450823a3deb68f4103c2f2453f4be1065b8f42",
       "pullRequest": "https://github.com/jrmsz1/catraca-mvp/pull/1"
     },
@@ -174,7 +173,7 @@
       "id": "F06",
       "name": "Dashboard",
       "wave": 6,
-      "status": "implemented-awaiting-integration",
+      "status": "done",
       "branch": "feature/F06-event-dashboard",
       "dependencies": [
         "F01",
@@ -190,9 +189,7 @@
       "evaluatedCommit": "7f8249e116054529bbb699103184696c9df94672",
       "latestEvaluation": "docs/features/F06/evaluations/2026-12-16-01.md",
       "evaluationResult": "PASS",
-      "pendingDependencies": [
-        "XF-26"
-      ],
+      "pendingDependencies": [],
       "integrationCommit": "fcf35fb52f28c7beb8cf5809747d6576ecf56c83",
       "pullRequest": null
     },
@@ -200,7 +197,7 @@
       "id": "F07",
       "name": "Partner API",
       "wave": 5,
-      "status": "implemented-awaiting-integration",
+      "status": "done",
       "branch": "feature/F07-partner-api",
       "dependencies": [
         "F02",
@@ -214,9 +211,7 @@
       "evaluatedCommit": "50192c6b80b34a9c647a00936105e46767466b66",
       "latestEvaluation": "docs/features/F07/evaluations/2026-12-16-02.md",
       "evaluationResult": "PASS",
-      "pendingDependencies": [
-        "XF-29"
-      ],
+      "pendingDependencies": [],
       "integrationCommit": "ff5283fa4de7dd0188c3e003a848d2a8eaf2fc76",
       "pullRequest": "https://github.com/jrmsz1/catraca-mvp/pull/2"
     },
@@ -224,7 +219,7 @@
       "id": "F08",
       "name": "Web Experience",
       "wave": 7,
-      "status": "in_evaluation",
+      "status": "done",
       "branch": "feature/F08-web-experience",
       "dependencies": [
         "F01",
@@ -237,12 +232,12 @@
       "spec": "docs/features/F08/spec.md",
       "plan": "docs/features/F08/plan.md",
       "contract": "docs/features/F08/contract.md",
-      "implementedCommit": null,
-      "evaluatedCommit": null,
-      "latestEvaluation": null,
-      "evaluationResult": null,
+      "implementedCommit": "2565fd6c3069598f4b162902658867072f1d3e1b",
+      "evaluatedCommit": "2565fd6c3069598f4b162902658867072f1d3e1b",
+      "latestEvaluation": "docs/features/F08/evaluations/2026-12-17-01.md",
+      "evaluationResult": "PASS",
       "pendingDependencies": [],
-      "integrationCommit": null,
+      "integrationCommit": "fec56c8884b714477ce5ed3b277927af0a1b694c",
       "pullRequest": null
     }
   ]
