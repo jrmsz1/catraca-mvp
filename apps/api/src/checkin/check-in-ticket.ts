@@ -11,7 +11,8 @@ import { decideCheckin, type CheckinDecision } from './decide.ts';
 export function checkInTicket(pool: Pool, organizerId: string, eventId: string, code: string): Promise<CheckinDecision> {
   return withTransaction(pool, async (client) => {
     const event = await lockOwnedEvent(client, organizerId, eventId);
-    const ticket = await getTicketViewByCode(client, code);
+    // Nenhum código tem caractere nulo, que o PostgreSQL recusaria como texto: é só um código que não existe.
+    const ticket = code.includes('\0') ? null : await getTicketViewByCode(client, code);
     const decision = decideCheckin(event, ticket);
     if (decision.code === 'admitted') {
       const { rowCount } = await client.query(

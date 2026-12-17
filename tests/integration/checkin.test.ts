@@ -154,3 +154,20 @@ test('código ausente, vazio ou que não é texto responde 422, depois de 401 e 
     assert.equal((await session.call('POST', path(event), {})).status, status);
   }
 });
+
+test('código com caractere nulo é um texto que não corresponde a ingresso: inválido, e nada muda (R10)', async () => {
+  const [event, cancelled] = [await publishEvent(a, 5), await publishEvent(a, 5)];
+  const { body: draft } = await a.call('POST', '/api/organizer/events', {
+    name: 'Rascunho', venue: 'Bar', startsAt: '2030-01-15T21:00:00-03:00', capacity: 5, priceCents: 100,
+  });
+  const code = await paid(event);
+  const before = await ticketRow(code);
+  assert.equal((await cancelSales(a, cancelled)).status, 200);
+  for (const typed of ['\0', `${code}\0`, `\0${code}`, `${code.slice(0, 4)}\0${code.slice(4)}`, ` ${code}\0 `]) {
+    for (const id of [event, cancelled, draft.id]) await expectOutcome(id, typed, INVALID);
+    // Acesso continua decidido antes do código.
+    assert.deepEqual([(await enter(b, event, typed)).status, (await enter(p, event, typed)).status, (await enter(api.anonymous(), event, typed)).status], [404, 403, 401]);
+  }
+  assert.deepEqual(await ticketRow(code), before);
+  await expectOutcome(event, code, ADMITTED);
+});
