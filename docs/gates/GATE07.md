@@ -44,3 +44,9 @@ XF-21 a XF-26 verificados na avaliação de F08. XF-29 verificado depois do merg
 - Conta criada antes do reparo com nulo ou Unicode inválido na senha não entra mais. Nome e e-mail ainda aceitam surrogate isolado.
 - Com a API parada, a vitrine fica cerca de 60 s em `Carregando…`, e `/organizador` leva a `/entrar`. Com a API de volta, a sessão continua.
 - Sob dezenas de milhares de requisições por minuto, o nginx pode responder 503. Registrado no GATE06, sem ajuste.
+
+## Certificação
+
+Clone local limpo de `077a015`: os 18 passos por `evaluator-flow.sh`, com `gate.sh` dentro do passo 17; seed repetida sem duplicar; duas rajadas extras com o comando literal do passo 15; 109 verificações entre features; cenários do painel por HTTP; descida e nova subida com dados preservados; nenhum segredo e nenhum resíduo. Resultado: PASS.
+
+A repetição em clone do GitHub acontece depois da publicação e, por isso, não consta neste arquivo.
