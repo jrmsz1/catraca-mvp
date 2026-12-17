@@ -77,6 +77,37 @@ test('entrar aceita credencial válida e não revela qual campo errou (AC-F01-03
   assert.equal((await login('', '')).status, 422);
 });
 
+test('senha com caractere nulo nunca autentica nem é cadastrada, em qualquer posição', async () => {
+  const input = person();
+  await api.anonymous().call('POST', '/api/auth/signup', input);
+  const sessions = async () => (await api.pool.query('SELECT count(*)::int AS n FROM sessions')).rows[0].n;
+  const initial = await sessions();
+  const { password } = input;
+  for (const typed of [`${password}\u0000`, `${password}\u0000\u0000`, `\u0000${password}`, `${password.slice(0, 5)}\u0000${password.slice(5)}`, '\u0000']) {
+    const denied = await api.anonymous().call('POST', '/api/auth/login', { email: input.email, password: typed });
+    assert.deepEqual([denied.status, denied.body], [401, { error: 'invalid_credentials' }], JSON.stringify(typed));
+    assert.equal(denied.headers.get('set-cookie'), null);
+    const refused = await api.anonymous().call('POST', '/api/auth/signup', person({ password: typed.padEnd(8, 'x') }));
+    assert.deepEqual([refused.status, refused.body], [422, invalid], JSON.stringify(typed));
+    assert.equal(refused.headers.get('set-cookie'), null);
+  }
+  assert.equal(await sessions(), initial);
+  assert.equal((await api.anonymous().call('POST', '/api/auth/login', { email: input.email, password })).status, 200);
+});
+
+test('senha legítima é usada exatamente como digitada: Unicode, espaços nas pontas e mais de 64 bytes', async () => {
+  for (const password of ['pão-de-açúcar-ñ', '  espaços nas pontas  ', '密码密码密码密码', '🎟️🎟️🎟️🎟️', 'ç'.repeat(100)]) {
+    const input = person({ password });
+    assert.equal((await api.anonymous().call('POST', '/api/auth/signup', input)).status, 201, password);
+    const login = async (typed: string) =>
+      (await api.anonymous().call('POST', '/api/auth/login', { email: input.email, password: typed })).status;
+    assert.equal(await login(password), 200, password);
+    for (const other of [`${password} `, ` ${password}`, `${password}\u0000`, password.slice(0, -1)]) {
+      assert.equal(await login(other), 401, JSON.stringify(other));
+    }
+  }
+});
+
 test('seed: dois organizadores e um participante entram; repetir a seed não altera nada', async () => {
   for (const [who, role] of [['a', 'organizer'], ['b', 'organizer'], ['participant', 'participant']] as const) {
     assert.equal((await (await api.login(who)).call('GET', '/api/auth/me')).body.role, role);

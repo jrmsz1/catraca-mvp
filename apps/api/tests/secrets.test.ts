@@ -10,6 +10,13 @@ test('senha correta confere; errada e hash corrompido não', async () => {
   assert.doesNotMatch(stored, /segredo/);
 });
 
+test('caractere nulo nunca confere, mesmo onde o scrypt daria a mesma chave', async () => {
+  const stored = await hashPassword('segredo');
+  for (const typed of ['segredo\0', 'segredo\0\0', '\0segredo', 'seg\0redo', '\0']) {
+    assert.equal(await verifyPassword(typed, stored), false, JSON.stringify(typed));
+  }
+});
+
 test('mesma senha gera hashes diferentes (salt)', async () => {
   assert.notEqual(await hashPassword('x'), await hashPassword('x'));
 });

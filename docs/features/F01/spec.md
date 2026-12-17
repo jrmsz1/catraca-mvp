@@ -24,7 +24,7 @@ Guardas para outras features: `requireParticipant` e `requireOrganizer`. Sem ses
 Sessão: ativa → encerrada (linha removida) ou expirada (`expires_at`). Não há reativação.
 
 ## Validações e erros
-E-mail normalizado com `trim` e minúsculas. Corpo com `role` é aceito, mas o campo é ignorado. Todo erro da API interna tem o formato `{"error":"codigo"}`.
+E-mail normalizado com `trim` e minúsculas. Corpo com `role` é aceito, mas o campo é ignorado. A senha é usada exatamente como digitada, sem `trim` nem normalização. Com caractere nulo (`U+0000`), o cadastro responde 422 e o login, 401: o scrypt não distingue `senha` de `senha` seguida de nulos. Todo erro da API interna tem o formato `{"error":"codigo"}`.
 
 ## Segurança
 Senha com scrypt e salt. Login de e-mail inexistente também executa scrypt, para não revelar contas pelo tempo. Rotas que mudam estado aceitam apenas JSON, o que, com `SameSite=Lax`, bloqueia formulário de outro site.

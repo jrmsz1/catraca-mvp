@@ -13,7 +13,14 @@ export async function hashPassword(password: string): Promise<string> {
   return `scrypt$${salt.toString('hex')}$${(await derive(password, salt)).toString('hex')}`;
 }
 
+/**
+ * O scrypt usa a senha como chave HMAC, que completa chaves curtas com zeros: `senha` e `senha\0` geram
+ * a mesma chave. Por isso o caractere nulo é recusado aqui, antes da derivação, e também no cadastro.
+ */
+export const hasNullCharacter = (password: string): boolean => password.includes('\0');
+
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  if (hasNullCharacter(password)) return false;
   const [scheme, salt, expected] = stored.split('$');
   if (scheme !== 'scrypt' || !salt || !expected) return false;
   const key = await derive(password, Buffer.from(salt, 'hex'));
