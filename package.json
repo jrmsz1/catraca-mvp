@@ -16,9 +16,11 @@
     "test:foundation": "node --test \"tests/foundation/**/*.test.ts\"",
     "test:integration": "node --test --test-concurrency=1 \"tests/integration/**/*.test.ts\"",
     "test:concurrency": "node --test --test-concurrency=1 \"tests/concurrency/**/*.test.ts\"",
-    "test:e2e": "node --test \"tests/e2e/**/*.test.ts\""
+    "test:e2e": "node --test \"tests/e2e/**/*.test.ts\"",
+    "test:browser": "playwright test --config tests/browser/playwright.config.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "fastify": "^5.12.9",
