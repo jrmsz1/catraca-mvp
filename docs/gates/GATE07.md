@@ -34,12 +34,15 @@ XF-21 a XF-26 verificados na avaliação de F08. XF-29 verificado depois do merg
 ## Ocorrências de ambiente
 
 - **Suspensão da máquina e queda da VM do WSL** interromperam duas execuções do gate, sem teste reprovado.
-- **Gate reprovado por 0,086 s** no limite de 5 s da confirmação. O relógio do WSL estava cerca de 3% lento e saltava perto de 1 s a cada 31 s. Com o `systemd-timesyncd` do Ubuntu parado, o relógio voltou a coincidir com o do Windows, e o mesmo commit passou. Código, testes e limites não mudaram. A causa provável é a disputa entre dois sincronizadores, sem prova definitiva.
+- **Duas reprovações do gate no limite de 5 s da confirmação**, por 0,086 s em `2565fd6` e por 0,092 s em `154a7ec`, sempre no começo dos testes de navegador. Código, testes e limites não mudaram.
+  - Na segunda, cada gravação no banco levou de 1 a 2 s, inclusive criar e publicar evento, que não passam pelo pagamento; leituras seguiram normais. Uma compra faz quatro gravações até ser confirmada. O Windows estava quase sem memória livre, o que provavelmente atrasou o disco, sem prova direta dessa ligação.
+  - Na primeira, o relógio do WSL também saltava perto de 1 s a cada 31 s, até o `systemd-timesyncd` do Ubuntu ser parado. O relógio sozinho não a explica: um teste que não espera pagamento levou 5,5 s, e o normal é 1,6 s.
+  - Com memória livre, seis voltas de integração e telas passaram, e o produto gastou no máximo 0,36 s além da resposta do gateway.
 - **Falta de memória no Windows** interrompeu o primeiro fluxo na main durante os testes de navegador, sem teste reprovado. Foi refeito inteiro, em clone novo.
 
 ## Limitações conhecidas
 
-- O gateway sorteia até 4 s, e a maior confirmação medida foi de 4,34 s. Em máquina muito carregada ou com relógio instável, a folga até 5 s pode não bastar.
+- O gateway sorteia até 4 s, e a maior confirmação medida foi de 4,34 s. Sobra pouco mais de 0,5 s até o limite: em máquina com disco muito lento ou sem memória livre, pode não bastar.
 - Senha com mais de 64 bytes tem uma equivalente: o próprio SHA-256 bruto, quando ele é texto válido. É propriedade do HMAC; explorar exige já conhecer a senha ou esse hash. A rodada 06 de F01 reproduziu e não reprovou.
 - Conta criada antes do reparo com nulo ou Unicode inválido na senha não entra mais. Nome e e-mail ainda aceitam surrogate isolado.
 - Com a API parada, a vitrine fica cerca de 60 s em `Carregando…`, e `/organizador` leva a `/entrar`. Com a API de volta, a sessão continua.
@@ -48,5 +51,7 @@ XF-21 a XF-26 verificados na avaliação de F08. XF-29 verificado depois do merg
 ## Certificação
 
 Clone local limpo de `077a015`: os 18 passos por `evaluator-flow.sh`, com `gate.sh` dentro do passo 17; seed repetida sem duplicar; duas rajadas extras com o comando literal do passo 15; 109 verificações entre features; cenários do painel por HTTP; descida e nova subida com dados preservados; nenhum segredo e nenhum resíduo. Resultado: PASS.
+
+O commit de fechamento seguinte, `154a7ec`, reprovou como descrito em Ocorrências. O commit que registra isso é certificado de novo, por inteiro, antes de publicar.
 
 A repetição em clone do GitHub acontece depois da publicação e, por isso, não consta neste arquivo.
