@@ -8,7 +8,6 @@
     "tree": "d4238b621fa11f5e7eb1aa4f72c5ceb609c0e949"
   },
   "completedFeatures": [
-    "F01",
     "F02"
   ],
   "blockedFeatures": [],
@@ -64,16 +63,16 @@
       "id": "F01",
       "name": "Identity & Access",
       "wave": 1,
-      "status": "done",
-      "branch": "feature/F01-identity-access",
+      "status": "in_evaluation",
+      "branch": "fix/F01-null-password",
       "dependencies": [],
       "spec": "docs/features/F01/spec.md",
       "plan": "docs/features/F01/plan.md",
       "contract": "docs/features/F01/contract.md",
-      "implementedCommit": "317a96fe7339e4bc6e0634053f9db91314187024",
-      "evaluatedCommit": "317a96fe7339e4bc6e0634053f9db91314187024",
-      "latestEvaluation": "docs/features/F01/evaluations/2026-12-15-04.md",
-      "evaluationResult": "PASS",
+      "implementedCommit": "b9639493563946ca0fce39674c0d40f63e8664d1",
+      "evaluatedCommit": "4d766b13a5106bdb8c99b66ef92b4cecb5b9ae64",
+      "latestEvaluation": "docs/features/F01/evaluations/2026-12-16-05.md",
+      "evaluationResult": "FAIL",
       "pendingDependencies": [],
       "integrationCommit": "91cfa5b710e3a1ba2fad4e30440dfddafa19735f",
       "pullRequest": null
