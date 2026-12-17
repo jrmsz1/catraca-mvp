@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hashPassword, verifyPassword } from '../src/identity/secrets.ts';
+import { hashPassword, hmacTwin, isUnambiguous, verifyPassword } from '../src/identity/secrets.ts';
+
+// Senhas longas cujo SHA-256 bruto é texto aceito, achadas por busca. Descartáveis, só para teste.
+const LONG_WITH_TWIN = [
+  'senha-longa-de-avaliacao-com-mais-de-sessenta-e-quatro-bytes-10-000004787899',
+  'gate08-descartavel-senha-longa-para-auditoria-do-AC-F01-03-numero-25983785',
+];
 
 test('senha correta confere; errada e hash corrompido não', async () => {
   const stored = await hashPassword('segredo');
@@ -24,6 +30,37 @@ test('texto que não é Unicode válido nunca confere: em UTF-8 todos virariam o
       assert.equal(await verifyPassword(typed, stored), false, JSON.stringify(typed));
     }
   }
+});
+
+test('senha longa cujo SHA-256 é texto aceito: as duas dariam a mesma chave, e a longa é recusada', async () => {
+  for (const long of LONG_WITH_TWIN) {
+    const twin = hmacTwin(long)!;
+    assert.ok(twin !== null && twin !== long && Buffer.byteLength(long) > 64 && Buffer.byteLength(twin) === 32);
+    assert.equal(isUnambiguous(long), false, long);
+    assert.equal(isUnambiguous(twin), true);
+    // Quem cadastrou a curta continua entrando com ela, e só com ela.
+    const stored = await hashPassword(twin);
+    assert.equal(await verifyPassword(twin, stored), true);
+    assert.equal(await verifyPassword(long, stored), false);
+  }
+});
+
+test('senha longa comum não tem gêmea e continua valendo, inclusive com hash gravado antes desta regra', async () => {
+  for (const password of ['ç'.repeat(100), 'x'.repeat(65), '🎟️'.repeat(40), 'senha antiga e longa, com mais de sessenta e quatro bytes, sem gêmea']) {
+    assert.equal(hmacTwin(password), null, password);
+    assert.equal(isUnambiguous(password), true, password);
+  }
+  // Gerado pelo secrets.ts de 472e22d, antes desta regra: o algoritmo e o formato não mudaram.
+  const old = 'scrypt$62e97c7fcbb4553f39e7492f4d6284f3$771b16e1adafbc592baeb18182ef0588758917e7b797fbd1e556c137ecd41ff0';
+  assert.equal(await verifyPassword('senha antiga e longa, com mais de sessenta e quatro bytes, sem gêmea', old), true);
+  assert.equal(await verifyPassword('senha antiga e longa, com mais de sessenta e quatro bytes, sem gêmeo', old), false);
+});
+
+test('conta antiga cuja senha longa tem gêmea: a longa deixa de entrar; a gêmea ainda confere (limitação documentada)', async () => {
+  // Gerado pelo secrets.ts de 472e22d para LONG_WITH_TWIN[0]. Sem a senha, não há como saber que a conta é desse tipo.
+  const old = 'scrypt$d2afd4afb25b3627e73c12f065aaaee9$e5f501ceb919bb22b66039c062aa9442d74fe89ac57f472010b98f0d782d79ea';
+  assert.equal(await verifyPassword(LONG_WITH_TWIN[0]!, old), false);
+  assert.equal(await verifyPassword(hmacTwin(LONG_WITH_TWIN[0]!)!, old), true);
 });
 
 test('mesma senha gera hashes diferentes (salt)', async () => {

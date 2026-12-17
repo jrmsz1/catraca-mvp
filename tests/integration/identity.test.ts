@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { connect, type AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import Fastify from 'fastify';
@@ -94,6 +95,29 @@ test('senha com caractere nulo ou Unicode inválido nunca autentica nem é cadas
   }
   assert.equal(await sessions(), initial);
   assert.equal((await api.anonymous().call('POST', '/api/auth/login', { email: input.email, password })).status, 200);
+});
+
+test('senha longa cujo SHA-256 é outra senha aceita não é cadastrada nem entra no lugar da outra (AC-F01-03)', async () => {
+  // Descartável: achada por busca. O SHA-256 bruto dela é texto UTF-8 de 32 bytes, que o scrypt não distingue dela.
+  const long = 'senha-longa-de-avaliacao-com-mais-de-sessenta-e-quatro-bytes-10-000004787899';
+  const twin = new TextDecoder().decode(createHash('sha256').update(long).digest());
+  const count = async (table: string) => (await api.pool.query(`SELECT count(*)::int AS n FROM ${table}`)).rows[0].n;
+  const [users, sessions] = [await count('users'), await count('sessions')];
+
+  const refused = await api.anonymous().call('POST', '/api/auth/signup', person({ password: long }));
+  assert.deepEqual([refused.status, refused.body], [422, invalid]);
+  assert.equal(refused.headers.get('set-cookie'), null);
+  assert.equal(await count('users'), users);
+
+  const input = person({ password: twin });
+  assert.equal((await api.anonymous().call('POST', '/api/auth/signup', input)).status, 201);
+  const login = (password: string) => api.anonymous().call('POST', '/api/auth/login', { email: input.email, password });
+  const denied = await login(long);
+  assert.deepEqual([denied.status, denied.body], [401, { error: 'invalid_credentials' }]);
+  assert.equal(denied.headers.get('set-cookie'), null);
+  assert.equal(await count('sessions'), sessions + 1); // só a do cadastro
+  assert.equal((await login(twin)).status, 200);
+  assert.equal((await login(createHash('sha256').update(long).digest('hex'))).status, 401);
 });
 
 test('senha legítima é usada exatamente como digitada: Unicode, espaços nas pontas e mais de 64 bytes', async () => {
