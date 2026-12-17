@@ -1,11 +1,11 @@
 {
   "project": "catraca-mvp",
   "globalStatus": "in_development",
-  "lastApprovedGate": "GATE05",
+  "lastApprovedGate": "GATE06",
   "head": {
     "note": "Commit de fechamento do último gate aprovado. O commit que grava este campo é necessariamente posterior.",
-    "commit": "e5016dd67572a39e083c30b2bea9f6acd9d60aba",
-    "tree": "9eea17b7d50a341eb8169ac43b465aaf705b08d6"
+    "commit": "92e61fc100a042db35a39022852235736aec8765",
+    "tree": "d4238b621fa11f5e7eb1aa4f72c5ceb609c0e949"
   },
   "completedFeatures": [
     "F01",

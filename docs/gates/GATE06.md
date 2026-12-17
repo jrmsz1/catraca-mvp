@@ -30,4 +30,8 @@ XF-12, XF-13, XF-14, XF-15, XF-16 e XF-28 verificados. F06 fica em `implemented-
 - Com dezenas de milhares de requisições por minuto sem pausa, o nginx esgota as portas de saída, porque abre uma conexão por requisição, e responde 503. A API não falhou. Anterior a este gate.
 - `GET /api` sem barra responde 301 em HTML. Registrado no GATE05.
 
+## Certificação
+
+Clone limpo de `92e61fc`: subida, seed repetida, 109 verificações entre features, cenários E1 e E3 por HTTP com o gateway no modo padrão, `gate.sh` com saída 0, descida e nova subida com dados preservados. Resultado: PASS.
+
 Próximo: [GATE07](GATE07.md).
