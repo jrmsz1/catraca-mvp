@@ -67,5 +67,16 @@ services:
       WORKER_URL: http://worker:3001
       WEB_URL: http://web
 
+  browser:
+    profiles: [gate]
+    build: { context: ., target: browser }
+    init: true
+    # O Chromium usa memória compartilhada, e o padrão de 64 MB do Docker não basta.
+    shm_size: 1gb
+    # Na rede do nginx, o endereço é localhost, como para quem usa o produto: outros o Chromium promove a HTTPS.
+    network_mode: service:web
+    environment:
+      WEB_URL: http://localhost
+
 volumes:
   db-data:

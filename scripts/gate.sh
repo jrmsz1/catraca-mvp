@@ -34,6 +34,9 @@ in_tests npm run test:concurrency
 step "Pagamento, cancelamento e painel no modo padrão (cerca de 1 min)"
 in_tests npm run test:e2e
 
+step "Telas e Fluxo do avaliador, passos 1 a 16, em Chromium (cerca de 3 min)"
+./scripts/browser.sh
+
 step "Queda do worker: parado antes de processar e morto durante um pagamento lento"
 docker compose stop worker
 in_tests node --test tests/recovery/1-worker-stopped.test.ts

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { requireEnv } from '@catraca/api/config.ts';
 import { createPool } from '@catraca/api/infrastructure/database/pool.ts';
+import { SEED_USERS } from '@catraca/api/seed.ts';
 
 const pool = createPool(requireEnv('DATABASE_URL'), 1);
 after(() => pool.end());
@@ -37,8 +38,11 @@ test('pelo endereço público, URL malformada e corpo grande demais mantêm o fo
 });
 
 test('a subida deixa exatamente uma cópia de cada registro da seed', async () => {
+  // Participantes criados pela interface convivem com a seed; organizador só nasce nela (R13).
   const { rows } = await pool.query(
-    'SELECT (SELECT count(*)::int FROM users) AS users, (SELECT count(*)::int FROM partner_api_keys) AS keys',
+    `SELECT (SELECT count(*)::int FROM users WHERE email = ANY($1)) AS users, (SELECT count(*)::int FROM partner_api_keys) AS keys,
+            (SELECT count(*)::int FROM users WHERE role = 'organizer') AS organizers`,
+    [SEED_USERS.map((user) => user.email)],
   );
-  assert.deepEqual(rows[0], { users: 3, keys: 1 });
+  assert.deepEqual(rows[0], { users: 3, keys: 1, organizers: 2 });
 });
