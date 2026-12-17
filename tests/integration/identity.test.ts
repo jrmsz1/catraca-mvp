@@ -77,13 +77,14 @@ test('entrar aceita credencial válida e não revela qual campo errou (AC-F01-03
   assert.equal((await login('', '')).status, 422);
 });
 
-test('senha com caractere nulo nunca autentica nem é cadastrada, em qualquer posição', async () => {
+test('senha com caractere nulo ou Unicode inválido nunca autentica nem é cadastrada, em qualquer posição', async () => {
   const input = person();
   await api.anonymous().call('POST', '/api/auth/signup', input);
   const sessions = async () => (await api.pool.query('SELECT count(*)::int AS n FROM sessions')).rows[0].n;
   const initial = await sessions();
   const { password } = input;
-  for (const typed of [`${password}\u0000`, `${password}\u0000\u0000`, `\u0000${password}`, `${password.slice(0, 5)}\u0000${password.slice(5)}`, '\u0000']) {
+  for (const typed of [`${password}\u0000`, `${password}\u0000\u0000`, `\u0000${password}`, `${password.slice(0, 5)}\u0000${password.slice(5)}`, '\u0000',
+    `${password}\ud800`, `\udfff${password}`, `${password}\ufffd`]) {
     const denied = await api.anonymous().call('POST', '/api/auth/login', { email: input.email, password: typed });
     assert.deepEqual([denied.status, denied.body], [401, { error: 'invalid_credentials' }], JSON.stringify(typed));
     assert.equal(denied.headers.get('set-cookie'), null);

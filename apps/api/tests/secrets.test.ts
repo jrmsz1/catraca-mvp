@@ -17,6 +17,15 @@ test('caractere nulo nunca confere, mesmo onde o scrypt daria a mesma chave', as
   }
 });
 
+test('texto que não é Unicode válido nunca confere: em UTF-8 todos virariam o mesmo caractere', async () => {
+  for (const password of ['segredo\ud800', 'segredo\ufffd']) {
+    const stored = await hashPassword(password);
+    for (const typed of ['segredo\ud800', 'segredo\ud801', 'segredo\udfff', 'segredo\ufffd']) {
+      assert.equal(await verifyPassword(typed, stored), false, JSON.stringify(typed));
+    }
+  }
+});
+
 test('mesma senha gera hashes diferentes (salt)', async () => {
   assert.notEqual(await hashPassword('x'), await hashPassword('x'));
 });

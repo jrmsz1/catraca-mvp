@@ -14,13 +14,16 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 /**
- * O scrypt usa a senha como chave HMAC, que completa chaves curtas com zeros: `senha` e `senha\0` geram
- * a mesma chave. Por isso o caractere nulo é recusado aqui, antes da derivação, e também no cadastro.
+ * Senhas diferentes não podem gerar a mesma chave. O scrypt não distingue duas situações, recusadas no
+ * cadastro e, antes da derivação, no login:
+ * - caractere nulo: a chave HMAC curta é completada com zeros, e `senha` equivale a `senha\0`;
+ * - surrogate isolado: em UTF-8 vira U+FFFD. O próprio U+FFFD também é recusado, porque é o que resta de
+ *   bytes que não eram texto: não diz o que foi digitado.
  */
-export const hasNullCharacter = (password: string): boolean => password.includes('\0');
+export const isUnambiguous = (password: string): boolean => password.isWellFormed() && !/[\0\uFFFD]/.test(password);
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  if (hasNullCharacter(password)) return false;
+  if (!isUnambiguous(password)) return false;
   const [scheme, salt, expected] = stored.split('$');
   if (scheme !== 'scrypt' || !salt || !expected) return false;
   const key = await derive(password, Buffer.from(salt, 'hex'));

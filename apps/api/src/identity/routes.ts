@@ -3,7 +3,7 @@ import { invalidRequest } from '../http/errors.ts';
 import { asObject, requiredEmail, requiredText } from '../http/validation.ts';
 import type { Pool } from '../infrastructure/database/pool.ts';
 import { sessionUser, type Guards } from './guards.ts';
-import { hasNullCharacter } from './secrets.ts';
+import { isUnambiguous } from './secrets.ts';
 import { closeSession, expiredSessionCookie, openSession, readSessionToken, sessionCookie } from './sessions.ts';
 import { authenticate, registerParticipant, type User } from './users.ts';
 
@@ -18,7 +18,7 @@ export function identityRoutes(app: FastifyInstance, { pool, guards }: { pool: P
     const body = asObject(request.body);
     const { password } = body;
     const input = { name: requiredText(body.name), email: requiredEmail(body.email) };
-    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH || hasNullCharacter(password)) throw invalidRequest();
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH || !isUnambiguous(password)) throw invalidRequest();
     return startSession(reply, await registerParticipant(pool, { ...input, password }), 201);
   });
 
