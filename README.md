@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído em modo agente.
 
-> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos), F03 (compra pelo participante, lotação e pagamento simulado), F04 (cancelamento com estorno), F05 (check-in) e F07 (API de parceiros) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem painel (F06) nem telas (F08). Acompanhe em [`project-state.json`](project-state.json).
+> **Estado: em desenvolvimento.** F01 (contas, sessões e perfis), F02 (criação, edição, publicação e vitrine de eventos), F03 (compra pelo participante, lotação e pagamento simulado), F04 (cancelamento com estorno), F05 (check-in), F06 (painel) e F07 (API de parceiros) funcionam pela API e foram aprovadas por avaliador independente. Ainda **não** existem telas (F08). Acompanhe em [`project-state.json`](project-state.json).
 
 Repositório: https://github.com/jrmsz1/catraca-mvp
 

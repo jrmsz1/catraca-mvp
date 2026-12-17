@@ -12,7 +12,7 @@
     "F02"
   ],
   "blockedFeatures": [],
-  "nextWave": 6,
+  "nextWave": 7,
   "parallelWave": {
     "wave": 5,
     "features": [
@@ -38,25 +38,25 @@
     "XF-09",
     "XF-10",
     "XF-11",
-    "XF-17",
-    "XF-18",
-    "XF-19",
-    "XF-20",
-    "XF-27"
-  ],
-  "crossFeaturePending": [
     "XF-12",
     "XF-13",
     "XF-14",
     "XF-15",
     "XF-16",
+    "XF-17",
+    "XF-18",
+    "XF-19",
+    "XF-20",
+    "XF-27",
+    "XF-28"
+  ],
+  "crossFeaturePending": [
     "XF-21",
     "XF-22",
     "XF-23",
     "XF-24",
     "XF-25",
     "XF-26",
-    "XF-28",
     "XF-29"
   ],
   "features": [
@@ -116,7 +116,6 @@
       "latestEvaluation": "docs/features/F03/evaluations/2026-12-15-01.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
-        "XF-14",
         "XF-23"
       ],
       "integrationCommit": "a33c74aed26e9373167321c7b84184a71ca12592",
@@ -141,7 +140,6 @@
       "latestEvaluation": "docs/features/F04/evaluations/2026-12-15-01.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
-        "XF-15",
         "XF-24"
       ],
       "integrationCommit": "248643c89cf2997055004dd01a53dc3d224d8d8a",
@@ -167,7 +165,6 @@
       "latestEvaluation": "docs/features/F05/evaluations/2026-12-16-02.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
-        "XF-16",
         "XF-25"
       ],
       "integrationCommit": "14450823a3deb68f4103c2f2453f4be1065b8f42",
@@ -177,8 +174,8 @@
       "id": "F06",
       "name": "Dashboard",
       "wave": 6,
-      "status": "planned",
-      "branch": null,
+      "status": "implemented-awaiting-integration",
+      "branch": "feature/F06-event-dashboard",
       "dependencies": [
         "F01",
         "F02",
@@ -189,12 +186,14 @@
       "spec": "docs/features/F06/spec.md",
       "plan": "docs/features/F06/plan.md",
       "contract": "docs/features/F06/contract.md",
-      "implementedCommit": null,
-      "evaluatedCommit": null,
-      "latestEvaluation": null,
-      "evaluationResult": null,
-      "pendingDependencies": [],
-      "integrationCommit": null,
+      "implementedCommit": "7f8249e116054529bbb699103184696c9df94672",
+      "evaluatedCommit": "7f8249e116054529bbb699103184696c9df94672",
+      "latestEvaluation": "docs/features/F06/evaluations/2026-12-16-01.md",
+      "evaluationResult": "PASS",
+      "pendingDependencies": [
+        "XF-26"
+      ],
+      "integrationCommit": "fcf35fb52f28c7beb8cf5809747d6576ecf56c83",
       "pullRequest": null
     },
     {
@@ -216,7 +215,6 @@
       "latestEvaluation": "docs/features/F07/evaluations/2026-12-16-02.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
-        "XF-28",
         "XF-29"
       ],
       "integrationCommit": "ff5283fa4de7dd0188c3e003a848d2a8eaf2fc76",
