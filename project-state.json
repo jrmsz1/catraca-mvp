@@ -162,15 +162,15 @@
       "spec": "docs/features/F05/spec.md",
       "plan": "docs/features/F05/plan.md",
       "contract": "docs/features/F05/contract.md",
-      "implementedCommit": "843d04d2a271a96958defe9ca20bd6da5916cf6d",
-      "evaluatedCommit": "843d04d2a271a96958defe9ca20bd6da5916cf6d",
-      "latestEvaluation": "docs/features/F05/evaluations/2026-12-16-01.md",
+      "implementedCommit": "6f18bd0da60e1a5c5ebd461c25bb3f5971177dcd",
+      "evaluatedCommit": "6f18bd0da60e1a5c5ebd461c25bb3f5971177dcd",
+      "latestEvaluation": "docs/features/F05/evaluations/2026-12-16-02.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [
         "XF-16",
         "XF-25"
       ],
-      "integrationCommit": "04c5f88b4b42c8dc316f78581e50558fb98ae4c6",
+      "integrationCommit": "14450823a3deb68f4103c2f2453f4be1065b8f42",
       "pullRequest": "https://github.com/jrmsz1/catraca-mvp/pull/1"
     },
     {
