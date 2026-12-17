@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
 import { cancellationRoutes } from './cancellation/routes.ts';
 import { checkinRoutes } from './checkin/routes.ts';
+import { dashboardRoutes } from './dashboard/routes.ts';
 import { organizerEventRoutes } from './events/organizer-routes.ts';
 import { publicEventRoutes } from './events/public-routes.ts';
 import { installErrorHandling, sendProtocolError, sendRouterError } from './http/errors.ts';
@@ -47,5 +48,6 @@ export function buildApp({ pool, logger = false }: { pool: Pool; logger?: boolea
   ticketRoutes(app, { pool, guards });
   cancellationRoutes(app, { pool, guards });
   checkinRoutes(app, { pool, guards });
+  dashboardRoutes(app, { pool, guards });
   return app;
 }
