@@ -42,6 +42,18 @@ async function paid(event: string): Promise<Sold> {
 }
 const enter = (event: string, code: string) => a.call('POST', `/api/organizer/events/${event}/checkins`, { code });
 
+/** Falha em vez de travar: se a leitura esperasse o lock que o próprio teste segura, nunca terminaria. */
+async function promptDashboard(event: string): Promise<DashboardView> {
+  const timer = new AbortController();
+  const late = setTimeout(2_000, undefined, { signal: timer.signal }).then(() => { throw new Error('o painel esperou um lock'); });
+  late.catch(() => {});
+  try {
+    return await Promise.race([dashboard(a, event), late]);
+  } finally {
+    timer.abort();
+  }
+}
+
 async function waitBlocked(): Promise<void> {
   for (let attempt = 0; attempt < 400; attempt++) {
     const { rows } = await api.pool.query(
@@ -67,9 +79,7 @@ test('cancelamento parado no meio, com evento e ingressos já alterados: o paine
     await holder.query('SELECT 1 FROM purchase_sagas WHERE ticket_id = $1 FOR UPDATE', [waiting.ticketId]);
     cancelling = cancelSales(a, event);
     await waitBlocked();
-    const start = performance.now();
-    for (let i = 0; i < 20; i++) assert.deepEqual(await dashboard(a, event), old);
-    assert.ok(performance.now() - start < 2_000, 'o painel esperou o cancelamento');
+    for (let i = 0; i < 20; i++) assert.deepEqual(await promptDashboard(event), old);
   });
   assert.equal((await cancelling!).status, 200);
   assert.deepEqual(await dashboard(a, event), view(0, 0, 0, 0, 0, 2));
@@ -80,7 +90,7 @@ test('escrita retida no lock do evento não retém o painel, e leitura aberta n�
   const { ticketId, code } = await pending(event);
   await withTransaction(api.pool, async (holder) => {
     await lockEvent(holder, event);
-    assert.deepEqual(await dashboard(a, event), view(0, 1, 0, 4, 0, 0));
+    assert.deepEqual(await promptDashboard(event), view(0, 1, 0, 4, 0, 0));
   });
   // Uma transação que já leu o painel e continua aberta não segura compra, pagamento, edição, check-in nem cancelamento.
   await withTransaction(api.pool, async (reader) => {
