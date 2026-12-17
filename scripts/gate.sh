@@ -31,7 +31,7 @@ in_tests npm run test:integration
 step "Testes de concorrência"
 in_tests npm run test:concurrency
 
-step "Pagamento e cancelamento no modo padrão (cerca de 50 s)"
+step "Pagamento, cancelamento e painel no modo padrão (cerca de 1 min)"
 in_tests npm run test:e2e
 
 step "Queda do worker: parado antes de processar e morto durante um pagamento lento"
