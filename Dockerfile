@@ -18,6 +18,11 @@ USER node
 FROM deps AS test
 COPY . .
 
+# Chromium, só para scripts/browser.sh. A versão da imagem acompanha a do pacote @playwright/test.
+FROM mcr.microsoft.com/playwright:v1.66.0-noble AS browser
+WORKDIR /app
+COPY --from=test /app .
+
 FROM deps AS web-build
 COPY packages packages
 COPY apps/web apps/web

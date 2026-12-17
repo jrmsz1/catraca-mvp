@@ -14,10 +14,12 @@ Bash em Linux, macOS ou WSL2. No Windows, trabalhe no filesystem do WSL, nunca e
 | Derrubar, mantendo dados | `./scripts/down.sh` |
 | Derrubar e apagar dados | `./scripts/down.sh --purge` |
 | Rodar todos os gates | `./scripts/gate.sh` |
+| Só os testes de navegador, com o produto no ar | `./scripts/browser.sh` |
+| Fluxo do avaliador, passos 1 a 18, em clone limpo | `./scripts/evaluator-flow.sh` |
 | Reaplicar migração e seed | `./scripts/seed.sh` |
 | Tipos e testes unitários no host, opcional | `npm ci && npm run typecheck && npm run test:unit` |
 
-O gate usa um projeto Compose próprio (`<projeto>-gate`) e uma porta livre: pode rodar com o produto no ar e junto com o gate de outro worktree. Leva cerca de 3 minutos, porque mede o gateway no modo padrão e derruba o worker de propósito.
+O gate usa um projeto Compose próprio (`<projeto>-gate`) e uma porta livre: pode rodar com o produto no ar e junto com o gate de outro worktree. Leva cerca de 6 minutos, porque mede o gateway no modo padrão, percorre as telas em Chromium e derruba o worker de propósito. Evidências do navegador em `test-results/`, fora do Git.
 
 ## Mapa
 
@@ -32,7 +34,8 @@ O gate usa um projeto Compose próprio (`<projeto>-gate`) e uma porta livre: pod
 | Tipos, textos e tabelas compartilhadas | `packages/contracts/src/index.ts` |
 | Lotação e lock do evento | `apps/api/src/tickets/occupancy.ts` |
 | Migrações | `apps/api/migrations/` |
-| Plano de testes futuros | `tests/PLAN.md` |
+| Páginas web | `apps/web/src/pages/` |
+| Plano de testes | `tests/PLAN.md` |
 
 ## Invariantes
 

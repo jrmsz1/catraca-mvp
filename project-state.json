@@ -224,8 +224,8 @@
       "id": "F08",
       "name": "Web Experience",
       "wave": 7,
-      "status": "planned",
-      "branch": null,
+      "status": "in_evaluation",
+      "branch": "feature/F08-web-experience",
       "dependencies": [
         "F01",
         "F02",
