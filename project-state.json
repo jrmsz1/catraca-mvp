@@ -74,7 +74,7 @@
       "spec": "docs/features/F01/spec.md",
       "plan": "docs/features/F01/plan.md",
       "contract": "docs/features/F01/contract.md",
-      "implementedCommit": "d657199a8abd8e905bdb053dfc95322855b27c4f",
+      "implementedCommit": "7c5d60be9f91f41466485bbde12036ddd74a7fc4",
       "evaluatedCommit": "93a0762676c7572c5b73f56081476f054b531970",
       "latestEvaluation": "docs/features/F01/evaluations/2026-12-16-06.md",
       "evaluationResult": "PASS",
