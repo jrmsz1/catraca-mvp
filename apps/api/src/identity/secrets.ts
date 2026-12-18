@@ -50,8 +50,14 @@ export const isUnambiguous = (password: string): boolean => {
   return twin === null || !hasNoAmbiguousCharacter(twin);
 };
 
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  if (!isUnambiguous(password)) return false;
+/**
+ * Regra com que a senha foi cadastrada (`users.password_rule`). 1: `isUnambiguous` completo. 0: conta anterior à
+ * regra da senha longa, que não dá para classificar sem a senha; só nulo e Unicode inválido são recusados.
+ */
+export type PasswordRule = 0 | 1;
+
+export async function verifyPassword(password: string, stored: string, rule: PasswordRule = 1): Promise<boolean> {
+  if (!(rule === 1 ? isUnambiguous(password) : hasNoAmbiguousCharacter(password))) return false;
   const [scheme, salt, expected] = stored.split('$');
   if (scheme !== 'scrypt' || !salt || !expected) return false;
   const key = await derive(password, Buffer.from(salt, 'hex'));

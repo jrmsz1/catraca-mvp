@@ -56,11 +56,17 @@ test('senha longa comum não tem gêmea e continua valendo, inclusive com hash g
   assert.equal(await verifyPassword('senha antiga e longa, com mais de sessenta e quatro bytes, sem gêmeo', old), false);
 });
 
-test('conta antiga cuja senha longa tem gêmea: a longa deixa de entrar; a gêmea ainda confere (limitação documentada)', async () => {
-  // Gerado pelo secrets.ts de 472e22d para LONG_WITH_TWIN[0]. Sem a senha, não há como saber que a conta é desse tipo.
+test('conta anterior à regra (0) com senha longa que tem gêmea: as duas continuam entrando, como antes (risco documentado)', async () => {
+  // Gerado pelo secrets.ts de 472e22d para LONG_WITH_TWIN[0]. Sem a senha, não há como saber qual das duas foi cadastrada.
   const old = 'scrypt$d2afd4afb25b3627e73c12f065aaaee9$e5f501ceb919bb22b66039c062aa9442d74fe89ac57f472010b98f0d782d79ea';
-  assert.equal(await verifyPassword(LONG_WITH_TWIN[0]!, old), false);
-  assert.equal(await verifyPassword(hmacTwin(LONG_WITH_TWIN[0]!)!, old), true);
+  const [long, twin] = [LONG_WITH_TWIN[0]!, hmacTwin(LONG_WITH_TWIN[0]!)!];
+  assert.equal(await verifyPassword(long, old, 0), true);
+  assert.equal(await verifyPassword(twin, old, 0), true);
+  assert.equal(await verifyPassword(`${long}x`, old, 0), false);
+  for (const typed of [`${twin}\0`, `${long}\ud800`]) assert.equal(await verifyPassword(typed, old, 0), false, JSON.stringify(typed));
+  // A mesma chave numa conta com a regra atual (1): a longa é recusada antes da derivação.
+  assert.equal(await verifyPassword(long, old, 1), false);
+  assert.equal(await verifyPassword(long, old), false);
 });
 
 test('mesma senha gera hashes diferentes (salt)', async () => {
