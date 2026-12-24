@@ -1,6 +1,6 @@
 {
   "project": "catraca-mvp",
-  "globalStatus": "in_development",
+  "globalStatus": "features_complete",
   "lastApprovedGate": "GATE08",
   "head": {
     "note": "Commit de fechamento do último gate aprovado. O commit que grava este campo é necessariamente posterior.",
@@ -8,6 +8,7 @@
     "tree": "b272d6d312f9ccd809ec7562185d3fbca0b9a994"
   },
   "completedFeatures": [
+    "F01",
     "F02",
     "F03",
     "F04",
@@ -68,18 +69,18 @@
       "id": "F01",
       "name": "Identity & Access",
       "wave": 1,
-      "status": "in_evaluation",
+      "status": "done",
       "branch": "fix/F01-single-rule",
       "dependencies": [],
       "spec": "docs/features/F01/spec.md",
       "plan": "docs/features/F01/plan.md",
       "contract": "docs/features/F01/contract.md",
-      "implementedCommit": "1c438ae87ef8490ded7587bee46bcec799edcff4",
-      "evaluatedCommit": "96bc099384c28a40bcbd7cefd9557b90719801ab",
-      "latestEvaluation": "docs/features/F01/evaluations/2026-12-24-07.md",
+      "implementedCommit": "c9b28796a5a961de32f03e52aa4e59d3192ca71e",
+      "evaluatedCommit": "c9b28796a5a961de32f03e52aa4e59d3192ca71e",
+      "latestEvaluation": "docs/features/F01/evaluations/2026-12-24-08.md",
       "evaluationResult": "PASS",
       "pendingDependencies": [],
-      "integrationCommit": "cae877eb4ba472840d8e6227db7e1637395dee0c",
+      "integrationCommit": "50ca568ccf9749914810e4f4bab9d4548987f0ce",
       "pullRequest": null
     },
     {

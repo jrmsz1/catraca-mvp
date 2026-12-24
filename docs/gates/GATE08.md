@@ -1,6 +1,6 @@
 # GATE08: contrato de autenticação (AC-F01-03) e certificação final
 
-**Situação.** Executado em 2026-12-18 e concluído em 2026-12-24, só local.
+**Situação.** Executado em 2026-12-18 e concluído em 2026-12-24. Fechamento publicado em `f3e8cfe`; revisão com regra única em seguida.
 **Entrada.** `PASS_GATE07_FULL_FLOW`, com a main em `472e22d` publicada no GitHub.
 
 ## Achado
@@ -21,14 +21,24 @@ A primeira versão deixava sem acesso uma conta antiga cadastrada com senha long
 
 Avaliação independente: [rodada 07, PASS](../features/F01/evaluations/2026-12-24-07.md) no commit `96bc099`, com a migração aplicada sobre um banco criado por `472e22d`. Antes dela, o gate completo de `96bc099` passou (`GATE APROVADO`, 372 s).
 
+## Revisão: regra única
+
+Sem dados reais a preservar, a exceção para contas com `password_rule` 0 foi retirada a pedido do operador (alternativa A). A regra da senha longa vale para todas as contas, e AC-F01-03 passa a valer sem exceção: cada chave aceita uma única senha válida. Fecha também o caso em que, em `f3e8cfe`, a senha longa entrava numa conta cadastrada com a string curta gêmea e regra 0.
+
+| Commit | Conteúdo |
+|---|---|
+| `1c438ae` | Login recusa a senha longa com gêmea em qualquer conta; migração `0004` remove `users.password_rule`. A `0003` fica como foi aplicada |
+| `c9b2879` | Estado de F01 em avaliação |
+
+Avaliação independente: [rodada 08, PASS](../features/F01/evaluations/2026-12-24-08.md) no commit `c9b2879`, com as migrações aplicadas sobre bancos criados por `472e22d` e por `f3e8cfe`. Integrado em `50ca568`.
+
 ## Ocorrências de ambiente
 
 - Com pouca memória livre no Windows (0,8 GB), o primeiro gate foi interrompido antes de qualquer teste e refeito depois.
 - Após reinicializações, o relógio do WSL voltou a oscilar (monotônico cerca de 2,7% lento, ajustes a cada 30 s). Com autorização, o `systemd-timesyncd` do Ubuntu ficou parado durante as execuções e foi religado ao final; testes, limites e latências não mudaram. Maior confirmação rápida medida no gate: 4,3 s.
+- Na revisão, o gate rodou com o `systemd-timesyncd` ligado: 12 saltos de relógio e monotônico cerca de 0,26% lento, o que encurta em cerca de 11 ms uma medida de 4,2 s. Maior confirmação rápida: 4,2 s.
 
 ## Limitações conhecidas
 
-- **Contas com `password_rule` 0** (criadas antes da migração) que tenham senha longa com gêmea continuam aceitando as duas strings. Lido ao pé da letra, AC-F01-03 não admite essa exceção; ela foi aceita pelo operador para não bloquear contas existentes. Num banco novo, como o do Fluxo do avaliador, não há conta com regra 0. **Antes de receber usuários reais**, o produto precisa de uma política de atualização dessas credenciais, por exemplo novo cadastro de senha no próximo acesso.
-- O critério difere do reparo do GATE07, que deixou sem acesso as contas antigas com nulo ou Unicode inválido na senha.
-- Em banco migrado, as contas da seed ficam com regra 0; as senhas delas são curtas e não têm gêmea.
+- Conta criada antes da regra com senha longa que tem gêmea deixa de entrar com a senha longa e só entra pela string curta equivalente, que é o SHA-256 bruto da senha e ninguém digita; sem redefinição de senha no produto, fica na prática sem acesso, como as contas com nulo ou Unicode inválido no reparo do GATE07. Aceito pelo operador por não haver dados reais. Num banco novo, como o do Fluxo do avaliador, não há conta assim.
 - Continuam valendo as limitações do [GATE07](GATE07.md), exceto a da senha longa, tratada aqui.
