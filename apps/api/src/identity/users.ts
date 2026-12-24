@@ -2,7 +2,7 @@ import type { UserRole } from '@catraca/contracts';
 import { HttpError } from '../http/errors.ts';
 import { newId } from '../infrastructure/ids.ts';
 import type { Pool } from '../infrastructure/database/pool.ts';
-import { hashPassword, verifyPassword, type PasswordRule } from './secrets.ts';
+import { hashPassword, verifyPassword } from './secrets.ts';
 
 export interface User {
   id: string;
@@ -29,12 +29,12 @@ export async function registerParticipant(
 const UNKNOWN_USER_HASH = await hashPassword('conta inexistente');
 
 export async function authenticate(pool: Pool, email: string, password: string): Promise<User> {
-  const { rows } = await pool.query<User & { passwordHash: string; passwordRule: PasswordRule }>(
-    'SELECT id, name, email, role, password_hash AS "passwordHash", password_rule AS "passwordRule" FROM users WHERE email = $1',
+  const { rows } = await pool.query<User & { passwordHash: string }>(
+    'SELECT id, name, email, role, password_hash AS "passwordHash" FROM users WHERE email = $1',
     [email],
   );
   const found = rows[0];
-  const matches = await verifyPassword(password, found?.passwordHash ?? UNKNOWN_USER_HASH, found?.passwordRule ?? 1);
+  const matches = await verifyPassword(password, found?.passwordHash ?? UNKNOWN_USER_HASH);
   if (!found || !matches) throw new HttpError(401, 'invalid_credentials');
   return { id: found.id, name: found.name, email: found.email, role: found.role };
 }

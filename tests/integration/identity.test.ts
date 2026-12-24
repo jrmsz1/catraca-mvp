@@ -118,27 +118,18 @@ test('senha longa cujo SHA-256 é outra senha aceita não é cadastrada nem entr
   assert.equal(await count('sessions'), sessions + 1); // só a do cadastro
   assert.equal((await login(twin)).status, 200);
   assert.equal((await login(createHash('sha256').update(long).digest('hex'))).status, 401);
-  const { rows } = await api.pool.query('SELECT password_rule FROM users WHERE email = $1', [input.email]);
-  assert.equal(rows[0].password_rule, 1);
 });
 
-test('conta anterior à regra da senha longa (password_rule 0) continua entrando como antes', async () => {
+test('conta criada antes desta regra com senha longa que tem gêmea: a longa é recusada, como no cadastro; a gêmea entra', async () => {
   // Hash gerado pelo secrets.ts de 472e22d para a senha longa abaixo, gravado como faria um banco antigo.
   const long = 'senha-longa-de-avaliacao-com-mais-de-sessenta-e-quatro-bytes-10-000004787899';
   const twin = new TextDecoder().decode(createHash('sha256').update(long).digest());
   const old = 'scrypt$d2afd4afb25b3627e73c12f065aaaee9$e5f501ceb919bb22b66039c062aa9442d74fe89ac57f472010b98f0d782d79ea';
-  const status = async (email: string, password: string) =>
-    (await api.anonymous().call('POST', '/api/auth/login', { email, password })).status;
-  const insert = (email: string, rule: number) => api.pool.query(
-    `INSERT INTO users (id, name, email, password_hash, role, password_rule) VALUES ($1, 'Antiga', $2, $3, 'participant', $4)`,
-    [`usr_antiga_${++sequence}`, email, old, rule]);
-  const legacy = person().email, current = person().email;
-  await insert(legacy, 0);
-  await insert(current, 1);
-  // Regra 0: as duas strings entram, porque o hash não diz qual delas foi cadastrada (risco documentado na spec).
-  assert.deepEqual([await status(legacy, long), await status(legacy, twin), await status(legacy, `${long}x`), await status(legacy, `${twin}\u0000`)], [200, 200, 401, 401]);
-  // Regra 1, mesma chave: a longa é recusada.
-  assert.deepEqual([await status(current, long), await status(current, twin)], [401, 200]);
+  const email = person().email;
+  await api.pool.query(`INSERT INTO users (id, name, email, password_hash, role) VALUES ($1, 'Antiga', $2, $3, 'participant')`,
+    [`usr_antiga_${++sequence}`, email, old]);
+  const status = async (password: string) => (await api.anonymous().call('POST', '/api/auth/login', { email, password })).status;
+  assert.deepEqual([await status(long), await status(twin), await status(`${long}x`), await status(`${twin}\u0000`)], [401, 200, 401, 401]);
 });
 
 test('senha legítima é usada exatamente como digitada: Unicode, espaços nas pontas e mais de 64 bytes', async () => {
