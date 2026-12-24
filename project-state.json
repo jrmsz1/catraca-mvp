@@ -4,8 +4,8 @@
   "lastApprovedGate": "GATE08",
   "head": {
     "note": "Commit de fechamento do último gate aprovado. O commit que grava este campo é necessariamente posterior.",
-    "commit": "673b53968d37ddc5731d95d853a3cdaf05ab88a0",
-    "tree": "b272d6d312f9ccd809ec7562185d3fbca0b9a994"
+    "commit": "1c416a6dedf5b6d596e2e12c0a64ff3d3d7a5f52",
+    "tree": "b84e4e4d1be02444df4cd736337b9864fe59b623"
   },
   "completedFeatures": [
     "F01",
