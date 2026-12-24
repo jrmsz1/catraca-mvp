@@ -1,6 +1,6 @@
 {
   "project": "catraca-mvp",
-  "globalStatus": "features_complete",
+  "globalStatus": "in_development",
   "lastApprovedGate": "GATE07",
   "head": {
     "note": "Commit de fechamento do último gate aprovado. O commit que grava este campo é necessariamente posterior.",
@@ -8,7 +8,6 @@
     "tree": "879208b8d809b33287d10c1a50de60e236cf1bce"
   },
   "completedFeatures": [
-    "F01",
     "F02",
     "F03",
     "F04",
@@ -69,13 +68,13 @@
       "id": "F01",
       "name": "Identity & Access",
       "wave": 1,
-      "status": "done",
-      "branch": "fix/F01-null-password",
+      "status": "in_evaluation",
+      "branch": "fix/F01-hmac-twin",
       "dependencies": [],
       "spec": "docs/features/F01/spec.md",
       "plan": "docs/features/F01/plan.md",
       "contract": "docs/features/F01/contract.md",
-      "implementedCommit": "93a0762676c7572c5b73f56081476f054b531970",
+      "implementedCommit": "7c5d60be9f91f41466485bbde12036ddd74a7fc4",
       "evaluatedCommit": "93a0762676c7572c5b73f56081476f054b531970",
       "latestEvaluation": "docs/features/F01/evaluations/2026-12-16-06.md",
       "evaluationResult": "PASS",
